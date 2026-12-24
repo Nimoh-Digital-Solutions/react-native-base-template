@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import type { User } from '@shared/types/user';
+import { userSchema } from '@shared/schemas/user.schema';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // MMKV is faster (synchronous) but requires native modules — unavailable in Expo Go.
@@ -51,6 +53,7 @@ const Keys = {
   REFRESH_TOKEN: 'refresh_token',
   REMEMBER_ME: 'remember_me',
   BIOMETRIC_ENABLED: 'biometric_enabled',
+  USER: 'user',
 } as const;
 
 export const tokenStorage = {
@@ -66,6 +69,20 @@ export const tokenStorage = {
   clearAll: () => {
     kv.remove(Keys.ACCESS_TOKEN);
     kv.remove(Keys.REFRESH_TOKEN);
+    kv.remove(Keys.USER);
+  },
+
+  /** The profile seen last, to open the app without a connection. */
+  getUser: (): User | null => {
+    try {
+      return userSchema.parse(JSON.parse(kv.get(Keys.USER) ?? ''));
+    } catch {
+      return null;
+    }
+  },
+
+  setUser: (user: User) => {
+    kv.set(Keys.USER, JSON.stringify(userSchema.parse(user)));
   },
 
   getRememberMe: (): boolean => kv.get(Keys.REMEMBER_ME) !== 'false',

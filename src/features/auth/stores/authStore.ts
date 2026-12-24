@@ -3,6 +3,7 @@ import type { User, LoginUser } from '@shared/types/user';
 import { tokenStorage } from '@/lib/storage';
 import { queryClient } from '@/lib/queryClient';
 import { setSentryUser } from '@/lib/sentry';
+import { onSessionEnded } from '@/services/session';
 
 interface AuthState {
   user: User | null;
@@ -38,6 +39,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   setUser: (user) => {
     setSentryUser(user.id);
+    tokenStorage.setUser(user);
     set({ user });
   },
 
@@ -52,3 +54,5 @@ export const useAuthStore = create<AuthState>()((set) => ({
     set({ isHydrated: true });
   },
 }));
+
+onSessionEnded(() => useAuthStore.getState().logout());

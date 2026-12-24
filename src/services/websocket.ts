@@ -1,4 +1,5 @@
 import { AppState, type AppStateStatus } from 'react-native';
+import { WS_ORIGIN } from '@/lib/apiUrl';
 import { tokenStorage } from '@/lib/storage';
 import { addBreadcrumb } from '@/lib/sentry';
 
@@ -6,9 +7,6 @@ export type WSEvent = { type: string; [key: string]: unknown };
 
 type Listener = (event: WSEvent) => void;
 
-const BASE_WS_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api/v1')
-  .replace(/\/api\/v1\/?$/, '')
-  .replace(/^http/, 'ws');
 
 const MIN_RECONNECT_MS = 1_000;
 const MAX_RECONNECT_MS = 30_000;
@@ -30,7 +28,7 @@ class WebSocketManager {
     if (!token) return;
 
     this.intentionalClose = false;
-    const url = `${BASE_WS_URL}/ws/user/events/`;
+    const url = `${WS_ORIGIN}/ws/user/events/`;
 
     try {
       this.ws = new WebSocket(url);

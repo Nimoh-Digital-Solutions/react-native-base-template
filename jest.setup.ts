@@ -23,13 +23,14 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { extra: {} } },
 }));
 
-jest.mock('expo-secure-store', () => ({
-  getItem: jest.fn(() => null),
-  getItemAsync: jest.fn(async () => null),
-  setItem: jest.fn(),
-  setItemAsync: jest.fn(async () => {}),
-  deleteItemAsync: jest.fn(async () => {}),
-}));
+jest.mock('expo-secure-store', () => {
+  const store = new Map<string, string>();
+  return {
+    getItem: jest.fn((key: string) => store.get(key) ?? null),
+    setItem: jest.fn((key: string, value: string) => { store.set(key, value); }),
+    deleteItemAsync: jest.fn(async (key: string) => { store.delete(key); }),
+  };
+});
 
 jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(async () => ({ status: 'undetermined' })),
@@ -121,3 +122,7 @@ if (!process.env.JEST_VERBOSE) {
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
 }
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

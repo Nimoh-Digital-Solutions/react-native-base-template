@@ -1,1 +1,1 @@
-export default {};
+export const env = process.env;

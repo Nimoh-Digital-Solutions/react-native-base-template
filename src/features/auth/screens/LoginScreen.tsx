@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -49,14 +49,12 @@ export function LoginScreen() {
     defaultValues: { email_or_username: '', password: '' },
   });
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && !tokenStorage.getRememberMe()) {
-        tokenStorage.clearAll();
-      }
-    });
-    return () => subscription.remove();
-  }, []);
+  useEffect(
+    () => () => {
+      if (cooldownTimer.current) clearInterval(cooldownTimer.current);
+    },
+    [],
+  );
 
   const isRateLimited = cooldownSeconds > 0;
 
