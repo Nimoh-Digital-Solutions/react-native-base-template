@@ -14,9 +14,7 @@
       "createAccount": "Créer un compte",
       "emailPlaceholder": "E-mail ou nom d'utilisateur",
       "forgotPassword": "Mot de passe oublié ?",
-      "googleNotConfigured": "La connexion Google n'est pas configurée.",
       "googlePlayServicesRequired": "La connexion Google nécessite les services Google Play.",
-      "googleUnavailable": "La connexion Google ne fonctionne pas dans cette version de l'application.",
       "invalidCredentials": "E-mail, nom d'utilisateur ou mot de passe incorrect.",
       "noAccount": "Nouveau ici ?",
       "orContinueWith": "ou",
@@ -55,6 +53,12 @@
       "title": "Créez votre compte",
       "username": "Nom d'utilisateur"
     },
+    "twoFactor": {
+      "code": "Code de vérification",
+      "submit": "Continuer",
+      "subtitle": "Utilisez le code de votre application d'authentification ou l'un de vos codes de secours.",
+      "title": "Saisissez votre code"
+    },
     "verified": {
       "errorTitle": "Ce lien ne fonctionne plus",
       "expiredOrInvalid": "Il a expiré ou a déjà été utilisé.",
@@ -65,7 +69,10 @@
       "checkSpam": "Vérifiez vos courriers indésirables.",
       "goToLogin": "Aller à la connexion",
       "instructions": "Ouvrez le lien sur ce téléphone pour terminer la création de votre compte.",
+      "newLink": "Obtenir un nouveau lien",
       "noEmail": "Pas d'e-mail ?",
+      "resend": "Renvoyer",
+      "resent": "Un nouvel e-mail est en route",
       "subtitle": "Nous vous avons envoyé un lien pour confirmer votre adresse e-mail.",
       "title": "Consultez vos e-mails"
     }
@@ -98,10 +105,12 @@
     "week_other": "{{count}} semaines"
   },
   "errors": {
+    "network": "Pas de connexion à notre serveur. Vérifiez votre connexion Internet.",
     "networkTimeout": "Le serveur n'a pas répondu à temps. Veuillez réessayer.",
     "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour continuer.",
     "serverError": "Notre serveur rencontre un problème. Veuillez réessayer plus tard.",
     "somethingWentWrong": "Une erreur est survenue",
+    "tooManyRequests": "Trop de tentatives. Veuillez patienter.",
     "unexpectedError": "Une erreur inattendue s'est produite. Rechargez pour continuer.",
     "unknown": "Une erreur est survenue. Veuillez réessayer."
   },

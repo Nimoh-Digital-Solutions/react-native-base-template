@@ -1,89 +1,65 @@
-import { useCallback, useRef, useState } from 'react';
-import { NativeModules, Platform } from 'react-native';
-
+import { useCallback } from 'react';
+import { Platform, TurboModuleRegistry } from 'react-native';
+import i18next from 'i18next';
+import { showErrorToast } from '@/components/Toast';
+import { errorMessage, UserFacingError } from '@/services/apiErrors';
 import { authApi } from '../api/auth.api';
-import { useAuthStore } from '../stores/authStore';
-import { captureException } from '@/lib/sentry';
+import { useSignIn } from './useSignIn';
 
 const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 const IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
 
-const hasNativeModule = !!NativeModules.RNGoogleSignin;
+/**
+ * False without the client IDs, or in Expo Go, which does not contain Google's code.
+ * The button is hidden then.
+ */
+export const isGoogleSignInAvailable =
+  Platform.OS !== 'web' &&
+  Boolean(WEB_CLIENT_ID) &&
+  // iOS shows a red error screen without it
+  (Platform.OS !== 'ios' || Boolean(IOS_CLIENT_ID)) &&
+  TurboModuleRegistry.get('RNGoogleSignin') !== null;
+
+function loadGoogle() {
+  // A plain import would crash in Expo Go
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
+}
+
+/** Google's token for our backend, or null when the user closed the window. */
+async function askGoogle(): Promise<string | null> {
+  const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } = loadGoogle();
+  GoogleSignin.configure({ webClientId: WEB_CLIENT_ID, iosClientId: IOS_CLIENT_ID || undefined });
+  try {
+    if (Platform.OS === 'android') {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    }
+    const response = await GoogleSignin.signIn();
+    if (!isSuccessResponse(response)) return null;
+    if (!response.data.idToken) throw new Error('Google gave no ID token');
+    return response.data.idToken;
+  } catch (error) {
+    if (isErrorWithCode(error)) {
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) return null;
+      if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        throw new UserFacingError(i18next.t('auth.login.googlePlayServicesRequired'));
+      }
+    }
+    throw error;
+  }
+}
 
 export function useGoogleSignIn() {
-  const setAuth = useAuthStore((s) => s.setAuth);
-  const setUser = useAuthStore((s) => s.setUser);
-  const [isPending, setIsPending] = useState(false);
-  const configured = useRef(false);
+  const { mutateAsync, isPending } = useSignIn(authApi.googleSignIn);
 
   const signIn = useCallback(async () => {
-    if (!hasNativeModule) {
-      return { success: false as const, error: 'unavailable' as const };
-    }
-
-    setIsPending(true);
     try {
-      // Optional native module — keep require so Metro/Expo Go without the signer does not fail at import time.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { GoogleSignin, isSuccessResponse } = require('@react-native-google-signin/google-signin');
-
-      if (!configured.current) {
-        if (!WEB_CLIENT_ID) {
-          return { success: false as const, error: 'google_not_configured' as const };
-        }
-        // iOS requires iosClientId or GoogleService-Info.plist; undefined triggers a native redbox.
-        if (Platform.OS === 'ios' && !IOS_CLIENT_ID) {
-          return { success: false as const, error: 'google_not_configured' as const };
-        }
-        GoogleSignin.configure({
-          webClientId: WEB_CLIENT_ID,
-          iosClientId: IOS_CLIENT_ID || undefined,
-          offlineAccess: false,
-        });
-        configured.current = true;
-      }
-
-      if (Platform.OS === 'android') {
-        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      }
-
-      const response = await GoogleSignin.signIn();
-      if (!isSuccessResponse(response)) {
-        return { success: false as const, error: 'cancelled' as const };
-      }
-
-      const idToken = response.data?.idToken;
-      if (!idToken) {
-        return { success: false as const, error: 'no_token' as const };
-      }
-
-      const data = await authApi.googleSignIn(idToken);
-      setAuth(data.user, data.access_token, data.refresh_token);
-
-      try {
-        const fullUser = await authApi.getMe();
-        setUser(fullUser);
-      } catch (err) {
-        captureException(err, { context: 'useGoogleSignIn.getMe' });
-      }
-
-      return { success: true as const };
-    } catch (error: any) {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { isErrorWithCode, statusCodes } = require('@react-native-google-signin/google-signin');
-      if (isErrorWithCode(error)) {
-        if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-          return { success: false as const, error: 'cancelled' as const };
-        }
-        if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-          return { success: false as const, error: 'play_services' as const };
-        }
-      }
-      return { success: false as const, error: 'unknown' as const };
-    } finally {
-      setIsPending(false);
+      const idToken = await askGoogle();
+      if (idToken) await mutateAsync(idToken);
+    } catch (error) {
+      showErrorToast(errorMessage(error));
     }
-  }, [setAuth, setUser]);
+  }, [mutateAsync]);
 
   return { signIn, isPending };
 }

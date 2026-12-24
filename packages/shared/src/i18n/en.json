@@ -14,9 +14,7 @@
       "createAccount": "Create an account",
       "emailPlaceholder": "Email or username",
       "forgotPassword": "Forgot password?",
-      "googleNotConfigured": "Google sign-in is not set up.",
       "googlePlayServicesRequired": "Google sign-in needs Google Play services.",
-      "googleUnavailable": "Google sign-in does not work in this version of the app.",
       "invalidCredentials": "Email, username or password is not correct.",
       "noAccount": "New here?",
       "orContinueWith": "or",
@@ -55,6 +53,12 @@
       "title": "Create your account",
       "username": "Username"
     },
+    "twoFactor": {
+      "code": "Verification code",
+      "submit": "Continue",
+      "subtitle": "Use the code from your authenticator app, or one of your backup codes.",
+      "title": "Enter your code"
+    },
     "verified": {
       "errorTitle": "This link no longer works",
       "expiredOrInvalid": "It has expired or was already used.",
@@ -65,7 +69,10 @@
       "checkSpam": "Check your spam folder.",
       "goToLogin": "Go to sign-in",
       "instructions": "Open the link on this phone to finish creating your account.",
+      "newLink": "Get a new link",
       "noEmail": "No email?",
+      "resend": "Send again",
+      "resent": "A new email is on its way",
       "subtitle": "We sent you a link to confirm your email address.",
       "title": "Check your email"
     }
@@ -98,10 +105,12 @@
     "week_other": "{{count}} weeks"
   },
   "errors": {
+    "network": "No connection to our server. Check your internet connection.",
     "networkTimeout": "The server did not answer in time. Please try again.",
     "offline": "You are offline. Connect to the internet to continue.",
     "serverError": "Our server has a problem. Please try again later.",
     "somethingWentWrong": "Something went wrong",
+    "tooManyRequests": "Too many attempts. Please wait a while.",
     "unexpectedError": "An unexpected error occurred. Reload to continue.",
     "unknown": "Something went wrong. Please try again."
   },

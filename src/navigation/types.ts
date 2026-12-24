@@ -8,8 +8,10 @@ export type AuthStackParams = {
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;
-  VerificationPending: { email: string };
-  Verified: { status?: string };
+  TwoFactor: { challengeToken: string };
+  VerificationPending: { email?: string };
+  Verified: { exchange_token?: string } | undefined;
+  VerifyError: { reason?: string } | undefined;
 };
 
 export type MainTabParams = {
@@ -18,7 +20,6 @@ export type MainTabParams = {
 };
 
 export type RootStackParams = {
-  Splash: undefined;
   Auth: NavigatorScreenParams<AuthStackParams>;
   MainTabs: NavigatorScreenParams<MainTabParams>;
 };

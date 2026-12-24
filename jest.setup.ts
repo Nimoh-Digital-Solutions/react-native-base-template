@@ -94,15 +94,13 @@ jest.mock('react-native-gesture-handler', () => ({
   Directions: {},
 }));
 
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaProvider: ({ children }: any) => children,
-  SafeAreaView: ({ children }: any) => children,
-  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-}));
+jest.mock('react-native-safe-area-context', () =>
+  jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
 
 jest.mock('react-native-toast-message', () => ({
   __esModule: true,
-  default: { show: jest.fn(), hide: jest.fn() },
+  default: Object.assign(() => null, { show: jest.fn(), hide: jest.fn() }),
 }));
 
 jest.mock('@react-native-community/netinfo', () => {

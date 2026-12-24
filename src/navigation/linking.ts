@@ -11,12 +11,9 @@ export const linking: LinkingOptions<RootStackParams> = {
           Login: 'login',
           Register: 'register',
           ForgotPassword: 'forgot-password',
-          Verified: {
-            path: 'auth/verified',
-            parse: {
-              status: (value: string) => value,
-            },
-          },
+          // The links in emails, see MOBILE_APP_SCHEME in the backend
+          Verified: 'auth/verified',
+          VerifyError: 'auth/verify-error',
         },
       },
       MainTabs: {

@@ -9,12 +9,14 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { loginSchema } from '@shared/schemas/auth.schema';
 import type { LoginInput } from '@shared/schemas/auth.schema';
 import type { AuthStackParams } from '@/navigation/types';
-import { useLogin } from '../hooks/useLogin';
+import { authApi } from '../api/auth.api';
+import { useSignIn } from '../hooks/useSignIn';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { tokenStorage } from '@/lib/storage';
 import { showErrorToast } from '@/components/Toast';
+import { errorMessage, errorStatus } from '@/services/apiErrors';
 import { APP_NAME } from '@/constants/app';
-import { useGoogleSignIn } from '../hooks/useGoogleSignIn';
+import { isGoogleSignInAvailable, useGoogleSignIn } from '../hooks/useGoogleSignIn';
 
 import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
 import { LoginHero } from '../components/login/LoginHero';
@@ -28,7 +30,7 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 export function LoginScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<AuthStackParams>>();
-  const login = useLogin();
+  const login = useSignIn(authApi.login);
   const google = useGoogleSignIn();
   const { isOnline } = useNetworkStatus();
 
@@ -83,9 +85,10 @@ export function LoginScreen() {
       onSuccess: () => {
         setFailedAttempts([]);
       },
-      onError: () => {
-        recordFailedAttempt();
-        showErrorToast(t('auth.login.invalidCredentials'));
+      onError: (error) => {
+        const status = errorStatus(error);
+        if (status === 400 || status === 401) recordFailedAttempt();
+        showErrorToast(errorMessage(error, t('auth.login.invalidCredentials')));
       },
     });
   });
@@ -121,25 +124,14 @@ export function LoginScreen() {
         offlineMessage={t('errors.offline')}
       />
 
-      <LoginSocialAuth
-        dividerLabel={t('auth.login.orContinueWith')}
-        googleLabel={t('auth.login.continueWithGoogle')}
-        googleDisabled={google.isPending}
-        onGooglePress={async () => {
-          const result = await google.signIn();
-          if (!result.success && result.error !== 'cancelled') {
-            const msg =
-              result.error === 'unavailable'
-                ? t('auth.login.googleUnavailable')
-                : result.error === 'google_not_configured'
-                  ? t('auth.login.googleNotConfigured')
-                  : result.error === 'play_services'
-                    ? t('auth.login.googlePlayServicesRequired')
-                    : t('errors.unknown');
-            showErrorToast(msg);
-          }
-        }}
-      />
+      {isGoogleSignInAvailable && (
+        <LoginSocialAuth
+          dividerLabel={t('auth.login.orContinueWith')}
+          googleLabel={t('auth.login.continueWithGoogle')}
+          googleDisabled={google.isPending}
+          onGooglePress={google.signIn}
+        />
+      )}
 
       <LoginFooter
         noAccountText={t('auth.login.noAccount')}

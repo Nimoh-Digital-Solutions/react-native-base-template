@@ -11,6 +11,8 @@ import type { ForgotPasswordInput } from '@shared/schemas/auth.schema';
 import type { AuthStackParams } from '@/navigation/types';
 import { useForgotPassword } from '../hooks/useForgotPassword';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
+import { showErrorToast } from '@/components/Toast';
+import { errorMessage } from '@/services/apiErrors';
 import { typography, spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 import { Mail, ArrowLeft } from 'lucide-react-native';
@@ -40,7 +42,8 @@ export function ForgotPasswordScreen() {
 
   const onSubmit = handleSubmit(async (data) => {
     forgotPassword.mutate(data, {
-      onSettled: () => setSubmitted(true),
+      onSuccess: () => setSubmitted(true),
+      onError: (error) => showErrorToast(errorMessage(error)),
     });
   });
 
