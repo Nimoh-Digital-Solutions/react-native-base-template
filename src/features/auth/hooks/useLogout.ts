@@ -1,22 +1,19 @@
 import { useMutation } from '@tanstack/react-query';
+import { resetAnalytics } from '@/lib/analytics';
+import { tokenStorage } from '@/lib/storage';
 import { authApi } from '../api/auth.api';
 import { useAuthStore } from '../stores/authStore';
-import { tokenStorage } from '@/lib/storage';
-import { resetAnalytics } from '@/lib/analytics';
 
 export function useLogout() {
-  const logout = useAuthStore((s) => s.logout);
-
   return useMutation({
     mutationFn: async () => {
       const refreshToken = tokenStorage.getRefresh();
-      if (refreshToken) {
-        await authApi.logout(refreshToken);
-      }
-    },
-    onSettled: () => {
+      // Don't wait for the server: signing out has to work without a connection
+      if (refreshToken) void authApi.logout(refreshToken);
       resetAnalytics();
-      logout();
+      useAuthStore.getState().logout();
     },
+    // React Query would hold it back while offline
+    networkMode: 'always',
   });
 }

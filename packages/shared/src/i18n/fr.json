@@ -123,6 +123,7 @@
   "settings": {
     "biometric": "Déverrouiller l'application",
     "biometricSubtitle": "Utilisez votre empreinte, votre visage ou le code de l'appareil pour continuer.",
+    "biometricToggle": "Verrouiller par empreinte, visage ou code de l'appareil",
     "tab": "Réglages"
   },
   "splash": {

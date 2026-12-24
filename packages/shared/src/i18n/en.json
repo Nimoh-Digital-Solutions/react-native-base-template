@@ -123,6 +123,7 @@
   "settings": {
     "biometric": "Unlock the app",
     "biometricSubtitle": "Use your fingerprint, face or device code to continue.",
+    "biometricToggle": "Lock with fingerprint, face or device code",
     "tab": "Settings"
   },
   "splash": {
