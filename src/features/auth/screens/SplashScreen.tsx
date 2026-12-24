@@ -6,14 +6,14 @@ import { authApi } from '../api/auth.api';
 import { useAuthStore } from '../stores/authStore';
 import { spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { APP_NAME } from '@/constants/app';
 
 export function SplashScreen() {
   const c = useColors();
   const { t } = useTranslation();
   const logout = useAuthStore((s) => s.logout);
   const setHydrated = useAuthStore((s) => s.setHydrated);
-  const appName = t('app.name', { defaultValue: 'App' });
-
+  
   const hydrate = useCallback(async () => {
     try {
       const accessToken = tokenStorage.getAccess();
@@ -51,10 +51,10 @@ export function SplashScreen() {
   return (
     <View style={[s.container, { backgroundColor: c.neutral[50] }]}>
       <Text style={[s.appName, { color: c.text.primary }]} accessibilityRole="header">
-        {appName}
+        {APP_NAME}
       </Text>
       <Text style={[s.tagline, { color: c.text.secondary }]}>
-        {t('splash.loading', { defaultValue: 'Loading…' })}
+        {t('splash.loading')}
       </Text>
       <ActivityIndicator size="large" color={c.brand.deep} style={s.spinner} />
     </View>

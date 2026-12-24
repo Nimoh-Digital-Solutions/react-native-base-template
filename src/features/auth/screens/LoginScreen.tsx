@@ -13,6 +13,7 @@ import { useLogin } from '../hooks/useLogin';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { tokenStorage } from '@/lib/storage';
 import { showErrorToast } from '@/components/Toast';
+import { APP_NAME } from '@/constants/app';
 import { useGoogleSignIn } from '../hooks/useGoogleSignIn';
 
 import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
@@ -93,7 +94,7 @@ export function LoginScreen() {
 
   return (
     <AuthScreenWrapper>
-      <LoginHero title={t('auth.login.title')} subtitle={t('auth.login.welcomeBack', { appName: t('app.name') })} />
+      <LoginHero title={t('auth.login.title')} subtitle={t('auth.login.welcomeBack', { appName: APP_NAME })} />
 
       <LoginForm
         control={control}

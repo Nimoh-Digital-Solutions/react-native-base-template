@@ -19,6 +19,7 @@ import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
 import { AuthLogo } from '../components/AuthLogo';
 import { AuthInput } from '../components/AuthInput';
 import { AuthButton } from '../components/AuthButton';
+import { fieldError } from '../utils/fieldError';
 
 export function ForgotPasswordScreen() {
   const c = useColors();
@@ -69,7 +70,7 @@ export function ForgotPasswordScreen() {
             <Mail size={36} color={c.status.successDark} />
           </View>
           <Text style={[s.successTitle, { color: c.text.primary }]} accessibilityRole="header">
-            {t('auth.forgotPassword.checkEmail', { defaultValue: 'Check your email' })}
+            {t('auth.forgotPassword.checkEmail')}
           </Text>
           <Text style={[s.successBody, { color: c.text.secondary }]}>
             {t('auth.forgotPassword.confirmationMessage')}
@@ -105,7 +106,7 @@ export function ForgotPasswordScreen() {
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.email?.message}
+                error={fieldError(t, errors.email)}
                 accessibilityLabel={t('auth.forgotPassword.emailPlaceholder')}
               />
             )}

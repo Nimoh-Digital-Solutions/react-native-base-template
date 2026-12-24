@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
+import { APP_NAME } from '@/constants/app';
 import { spacing, radius, typography, shadows } from '@/constants/theme';
 import type { AuthStackParams } from '@/navigation/types';
 
@@ -16,17 +17,16 @@ export function WelcomeScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
-  const appName = t('app.name', { defaultValue: 'App' });
-  const tagline = t('welcome.tagline', { defaultValue: 'Welcome. Sign in or create an account to get started.' });
+    const tagline = t('welcome.tagline');
 
   return (
     <View style={[s.container, { backgroundColor: c.neutral[50], paddingTop: insets.top }]}>
       <View style={s.hero}>
         <View style={[s.logoCircle, { backgroundColor: c.brand.deep }]}>
-          <Text style={s.logoText}>{appName.charAt(0).toUpperCase()}</Text>
+          <Text style={s.logoText}>{APP_NAME.charAt(0).toUpperCase()}</Text>
         </View>
 
-        <Text style={[s.title, { color: c.text.primary }]}>{appName}</Text>
+        <Text style={[s.title, { color: c.text.primary }]}>{APP_NAME}</Text>
         <Text style={[s.subtitle, { color: c.text.secondary }]}>{tagline}</Text>
       </View>
 
@@ -37,7 +37,7 @@ export function WelcomeScreen() {
           accessibilityRole="button"
         >
           <Text style={s.primaryBtnText}>
-            {t('welcome.signIn', { defaultValue: 'Sign In' })}
+            {t('welcome.signIn')}
           </Text>
         </Pressable>
 
@@ -47,7 +47,7 @@ export function WelcomeScreen() {
           accessibilityRole="button"
         >
           <Text style={[s.secondaryBtnText, { color: c.brand.deep }]}>
-            {t('welcome.createAccount', { defaultValue: 'Create Account' })}
+            {t('welcome.createAccount')}
           </Text>
         </Pressable>
       </View>

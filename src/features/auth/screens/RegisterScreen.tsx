@@ -68,7 +68,7 @@ export function RegisterScreen() {
       onError: (error: any) => {
         const detail = error?.response?.data;
         if (detail?.email) {
-          setError('email', { message: t('auth.register.emailExists') });
+          setError('email', { message: String(detail.email) });
         } else if (detail?.username) {
           const msg = Array.isArray(detail.username) ? detail.username[0] : detail.username;
           setError('username', { message: msg });

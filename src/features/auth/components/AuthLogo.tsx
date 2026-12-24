@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import { spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { APP_NAME } from '@/constants/app';
 
 const logoSource = require('../../../../assets/icon.png');
 
@@ -15,10 +15,8 @@ const sizes = { sm: 48, md: 72, lg: 96 } as const;
 
 export function AuthLogo({ size = 'md', showName = false }: AuthLogoProps) {
   const c = useColors();
-  const { t } = useTranslation();
   const dim = sizes[size];
-  const appName = t('app.name', { defaultValue: 'App' });
-
+  
   return (
     <View style={s.wrap}>
       <View style={[s.logoContainer, { width: dim, height: dim, borderRadius: 12 }]}>
@@ -26,11 +24,11 @@ export function AuthLogo({ size = 'md', showName = false }: AuthLogoProps) {
           source={logoSource}
           style={{ width: dim, height: dim, borderRadius: 12 }}
           resizeMode="contain"
-          accessibilityLabel={`${appName} logo`}
+          accessibilityLabel={`${APP_NAME} logo`}
         />
       </View>
       {showName && (
-        <Text style={[s.appName, { color: c.text.primary }]}>{appName}</Text>
+        <Text style={[s.appName, { color: c.text.primary }]}>{APP_NAME}</Text>
       )}
     </View>
   );

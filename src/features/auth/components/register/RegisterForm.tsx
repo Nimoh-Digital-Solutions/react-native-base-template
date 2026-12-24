@@ -14,6 +14,7 @@ import { PASSWORD_MIN_LENGTH, type RegisterBaseInput } from '@shared/schemas/aut
 import { PasswordStrengthIndicator } from '../PasswordStrengthIndicator';
 import { AuthInput } from '../AuthInput';
 import { AuthButton } from '../AuthButton';
+import { fieldError } from '../../utils/fieldError';
 import { colors, typography, spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 
@@ -68,7 +69,6 @@ export function RegisterForm({
             ref={usernameRef}
             label={t('auth.register.username')}
             icon={AtSign}
-            placeholder="johndoe"
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="username"
@@ -77,7 +77,7 @@ export function RegisterForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.username?.message}
+            error={fieldError(t, errors.username)}
             accessibilityLabel={t('auth.register.username')}
           />
         )}
@@ -92,14 +92,13 @@ export function RegisterForm({
               <AuthInput
                 label={t('auth.register.firstName')}
                 icon={User}
-                placeholder="First"
                 autoComplete="given-name"
                 returnKeyType="next"
                 onSubmitEditing={() => lastNameRef.current?.focus()}
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.first_name?.message}
+                error={fieldError(t, errors.first_name)}
                 accessibilityLabel={t('auth.register.firstName')}
               />
             )}
@@ -114,14 +113,13 @@ export function RegisterForm({
               <AuthInput
                 ref={lastNameRef}
                 label={t('auth.register.lastName')}
-                placeholder="Last"
                 autoComplete="family-name"
                 returnKeyType="next"
                 onSubmitEditing={() => emailRef.current?.focus()}
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.last_name?.message}
+                error={fieldError(t, errors.last_name)}
                 accessibilityLabel={t('auth.register.lastName')}
               />
             )}
@@ -147,7 +145,7 @@ export function RegisterForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.email?.message}
+            error={fieldError(t, errors.email)}
             accessibilityLabel={t('auth.register.email')}
           />
         )}
@@ -168,7 +166,7 @@ export function RegisterForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.password?.message}
+            error={fieldError(t, errors.password)}
             accessibilityLabel={t('auth.register.password')}
             rightAction={{
               label: showPassword ? t('common.hidePassword') : t('common.showPassword'),
@@ -189,14 +187,13 @@ export function RegisterForm({
             ref={confirmPasswordRef}
             label={t('auth.register.confirmPassword')}
             icon={Lock}
-            placeholder="Re-enter password"
             secureTextEntry={!showConfirmPassword}
             returnKeyType="done"
             onSubmitEditing={onSubmit}
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.password_confirm?.message}
+            error={fieldError(t, errors.password_confirm)}
             accessibilityLabel={t('auth.register.confirmPassword')}
             rightAction={{
               label: showConfirmPassword ? t('common.hidePassword') : t('common.showPassword'),
@@ -232,9 +229,7 @@ export function RegisterForm({
               {value && <Check size={14} color="#fff" />}
             </View>
             <Text style={[s.termsText, { color: c.text.secondary }]}>
-              {t('auth.register.acceptTerms', {
-                defaultValue: 'I agree to the Privacy Policy and Terms of Service',
-              })}
+              {t('auth.register.acceptTerms')}
             </Text>
           </Pressable>
         )}

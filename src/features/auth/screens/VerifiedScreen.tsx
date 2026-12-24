@@ -23,7 +23,7 @@ export function VerifiedScreen() {
     if (status === 'already_verified') {
       return {
         kind: 'error' as const,
-        message: t('auth.verified.alreadyVerified'),
+        message: t('auth.verified.expiredOrInvalid'),
       };
     }
     if (status === 'expired_or_invalid') {
@@ -35,14 +35,12 @@ export function VerifiedScreen() {
     if (status === 'error' || status === 'invalid') {
       return {
         kind: 'error' as const,
-        message: t('auth.verified.invalidLink'),
+        message: t('auth.verified.expiredOrInvalid'),
       };
     }
     return {
       kind: 'success' as const,
-      message: t('auth.verified.successMessage', {
-        defaultValue: 'Your email has been verified. You can sign in now.',
-      }),
+      message: t('auth.verified.successMessage'),
     };
   }, [status, t]);
 
@@ -70,7 +68,7 @@ export function VerifiedScreen() {
         <View style={[s.iconCircle, { backgroundColor: c.status.successBg }]}>
           <CheckCircle2 size={36} color={c.status.successDark} />
         </View>
-        <Text style={[s.title, { color: c.text.primary }]}>{t('auth.verified.successTitle', { defaultValue: 'Verified' })}</Text>
+        <Text style={[s.title, { color: c.text.primary }]}>{t('auth.verified.successTitle')}</Text>
         <Text style={[s.desc, { color: c.text.secondary }]}>{outcome.message}</Text>
         <AuthButton
           label={t('auth.verifyEmail.goToLogin')}

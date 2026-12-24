@@ -1,1 +1,142 @@
-{}
+{
+  "auth": {
+    "forgotPassword": {
+      "backToSignIn": "Terug naar inloggen",
+      "checkEmail": "Bekijk je e-mail",
+      "confirmationMessage": "Als er een account bij dit adres hoort, is er een link onderweg. Die werkt één uur.",
+      "description": "Vul je e-mailadres in, dan sturen we je een link om een nieuw wachtwoord te kiezen.",
+      "emailPlaceholder": "E-mailadres",
+      "submit": "Link versturen",
+      "title": "Wachtwoord vergeten?"
+    },
+    "login": {
+      "continueWithGoogle": "Doorgaan met Google",
+      "createAccount": "Maak een account aan",
+      "emailPlaceholder": "E-mail of gebruikersnaam",
+      "forgotPassword": "Wachtwoord vergeten?",
+      "googleNotConfigured": "Inloggen met Google is niet ingesteld.",
+      "googlePlayServicesRequired": "Inloggen met Google vereist Google Play-services.",
+      "googleUnavailable": "Inloggen met Google werkt niet in deze versie van de app.",
+      "invalidCredentials": "E-mail, gebruikersnaam of wachtwoord klopt niet.",
+      "noAccount": "Nieuw hier?",
+      "orContinueWith": "of",
+      "passwordPlaceholder": "Wachtwoord",
+      "rateLimitCooldown": "Te veel pogingen. Probeer het over {{seconds}} seconden opnieuw.",
+      "rememberMe": "Ingelogd blijven",
+      "signInButton": "Inloggen",
+      "title": "Inloggen",
+      "welcomeBack": "Welkom terug bij {{appName}}"
+    },
+    "logout": {
+      "confirm": "Uitloggen",
+      "pending": "Uitloggen…",
+      "question": "Weet je zeker dat je wilt uitloggen?"
+    },
+    "password": {
+      "hint": "Minstens {{min}} tekens",
+      "strength": {
+        "medium": "Goed",
+        "strong": "Sterk",
+        "weak": "Zwak"
+      }
+    },
+    "register": {
+      "acceptTerms": "Ik ga akkoord met het privacybeleid en de gebruiksvoorwaarden",
+      "confirmPassword": "Herhaal wachtwoord",
+      "continueWithGoogle": "Doorgaan met Google",
+      "createAccount": "Account aanmaken",
+      "email": "E-mailadres",
+      "firstName": "Voornaam",
+      "haveAccount": "Heb je al een account?",
+      "lastName": "Achternaam",
+      "password": "Wachtwoord",
+      "signInLink": "Inloggen",
+      "success": "Account aangemaakt",
+      "title": "Maak je account aan",
+      "username": "Gebruikersnaam"
+    },
+    "verified": {
+      "errorTitle": "Deze link werkt niet meer",
+      "expiredOrInvalid": "Hij is verlopen of al gebruikt.",
+      "successMessage": "Je account is klaar. Je kunt nu inloggen.",
+      "successTitle": "E-mailadres bevestigd"
+    },
+    "verifyEmail": {
+      "checkSpam": "Kijk in je map met ongewenste mail.",
+      "goToLogin": "Naar inloggen",
+      "instructions": "Open de link op deze telefoon om je account af te maken.",
+      "noEmail": "Geen e-mail?",
+      "subtitle": "We hebben je een link gestuurd om je e-mailadres te bevestigen.",
+      "title": "Bekijk je e-mail"
+    }
+  },
+  "common": {
+    "cancel": "Annuleren",
+    "dismiss": "Sluiten",
+    "hidePassword": "Verbergen",
+    "loading": "Laden…",
+    "offline": {
+      "backOnline": "Weer online",
+      "banner": "Je bent offline",
+      "serverDegraded": "Onze server heeft problemen. Sommige dingen werken misschien niet."
+    },
+    "reload": "Opnieuw laden",
+    "showPassword": "Tonen",
+    "tryAgain": "Opnieuw proberen"
+  },
+  "countdown": {
+    "composite": "{{first}} {{second}}",
+    "day_one": "{{count}} dag",
+    "day_other": "{{count}} dagen",
+    "hour_one": "{{count}} uur",
+    "hour_other": "{{count}} uur",
+    "hoursMinutes": "{{hours}}u {{minutes}}m",
+    "minutes": "{{minutes}} min",
+    "now": "Begint nu!",
+    "startsIn": "Begint over {{time}}",
+    "week_one": "{{count}} week",
+    "week_other": "{{count}} weken"
+  },
+  "errors": {
+    "networkTimeout": "De server reageerde niet op tijd. Probeer het opnieuw.",
+    "offline": "Je bent offline. Maak verbinding met internet om verder te gaan.",
+    "serverError": "Onze server heeft een probleem. Probeer het later opnieuw.",
+    "somethingWentWrong": "Er ging iets mis",
+    "unexpectedError": "Er is een onverwachte fout opgetreden. Laad opnieuw om verder te gaan.",
+    "unknown": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "home": {
+    "greeting": "Hoi {{name}}",
+    "placeholder": "Vervang dit door het startscherm van je app",
+    "tab": "Start",
+    "welcome": "Welkom"
+  },
+  "settings": {
+    "biometric": "App ontgrendelen",
+    "biometricSubtitle": "Gebruik je vingerafdruk, gezicht of toegangscode om verder te gaan.",
+    "tab": "Instellingen"
+  },
+  "splash": {
+    "loading": "Laden…"
+  },
+  "validation": {
+    "acceptTerms": "Accepteer de voorwaarden om verder te gaan",
+    "codeRequired": "Vul de code in",
+    "confirmPassword": "Herhaal het wachtwoord",
+    "credentialRequired": "Vul je e-mail of gebruikersnaam in",
+    "currentPasswordRequired": "Vul je huidige wachtwoord in",
+    "emailInvalid": "Vul een geldig e-mailadres in",
+    "passwordRequired": "Vul je wachtwoord in",
+    "passwordTooLong": "Dit wachtwoord is te lang",
+    "passwordTooShort": "Gebruik minstens {{min}} tekens",
+    "passwordsDiffer": "De wachtwoorden zijn niet gelijk",
+    "tooLong": "Dit is te lang",
+    "usernameCharacters": "Spaties en @ zijn niet toegestaan",
+    "usernameTooShort": "Gebruik minstens 2 tekens"
+  },
+  "welcome": {
+    "createAccount": "Account aanmaken",
+    "signIn": "Inloggen",
+    "tagline": "Log in of maak een account aan om te beginnen."
+  }
+}

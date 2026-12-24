@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import i18next from 'i18next';
 
 export function useBiometric() {
   const [isBiometricAvailable, setIsBiometricAvailable] = useState(false);
@@ -16,14 +17,14 @@ export function useBiometric() {
     check();
   }, []);
 
-  const authenticate = async (promptMessage?: string): Promise<boolean> => {
+  const authenticate = async (promptMessage: string): Promise<boolean> => {
     if (Platform.OS === 'web') return false;
 
     try {
       const LocalAuthentication = await import('expo-local-authentication');
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: promptMessage || 'Authenticate',
-        cancelLabel: 'Cancel',
+        promptMessage,
+        cancelLabel: i18next.t('common.cancel'),
         disableDeviceFallback: false,
       });
       return result.success;

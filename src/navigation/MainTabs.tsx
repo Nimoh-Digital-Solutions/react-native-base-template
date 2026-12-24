@@ -3,14 +3,17 @@ import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Home, Settings, LogOut, User, ChevronRight } from 'lucide-react-native';
 import type { MainTabParams } from './types';
+import { useTranslation } from 'react-i18next';
 import { useColors } from '@/hooks/useColors';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useLogout } from '@/features/auth/hooks/useLogout';
+import { getUserDisplayName } from '@/lib/userDisplayName';
 import { spacing, radius, shadows, typography } from '@/constants/theme';
 
 function HomeScreen() {
   const c = useColors();
+  const { t } = useTranslation();
   const user = useAuthStore((st) => st.user);
 
   return (
@@ -21,10 +24,10 @@ function HomeScreen() {
         </Text>
       </View>
       <Text style={[s.title, { color: c.text.primary }]}>
-        {user?.first_name ? `Hi, ${user.first_name}` : 'Welcome'}
+        {user?.first_name ? t('home.greeting', { name: user.first_name }) : t('home.welcome')}
       </Text>
       <Text style={[s.subtitle, { color: c.text.secondary }]}>
-        Replace this with your app's home screen
+        {t('home.placeholder')}
       </Text>
     </View>
   );
@@ -32,13 +35,14 @@ function HomeScreen() {
 
 function SettingsScreen() {
   const c = useColors();
+  const { t } = useTranslation();
   const user = useAuthStore((st) => st.user);
   const { mutate: logoutMutate, isPending } = useLogout();
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: () => logoutMutate() },
+    Alert.alert(t('auth.logout.confirm'), t('auth.logout.question'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('auth.logout.confirm'), style: 'destructive', onPress: () => logoutMutate() },
     ]);
   };
 
@@ -50,9 +54,7 @@ function SettingsScreen() {
         </View>
         <View style={s.profileInfo}>
           <Text style={[s.profileName, { color: c.text.primary }]}>
-            {user?.first_name && user?.last_name
-              ? `${user.first_name} ${user.last_name}`
-              : user?.email ?? 'User'}
+            {getUserDisplayName(user)}
           </Text>
           <Text style={[s.profileEmail, { color: c.text.secondary }]}>
             {user?.email ?? ''}
@@ -70,7 +72,7 @@ function SettingsScreen() {
         >
           <LogOut size={20} color={c.status.error} />
           <Text style={[s.logoutText, { color: c.status.error }]}>
-            {isPending ? 'Signing out…' : 'Sign Out'}
+            {isPending ? t('auth.logout.pending') : t('auth.logout.confirm')}
           </Text>
         </Pressable>
       </View>
@@ -82,6 +84,7 @@ const Tab = createBottomTabNavigator<MainTabParams>();
 
 export function MainTabs() {
   const c = useColors();
+  const { t } = useTranslation();
 
   return (
     <ErrorBoundary label="MainTabs">
@@ -98,6 +101,7 @@ export function MainTabs() {
           name="Home"
           component={HomeScreen}
           options={{
+            title: t('home.tab'),
             tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
           }}
         />
@@ -105,6 +109,7 @@ export function MainTabs() {
           name="Settings"
           component={SettingsScreen}
           options={{
+            title: t('settings.tab'),
             tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
           }}
         />

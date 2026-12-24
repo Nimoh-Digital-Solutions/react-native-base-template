@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
+// The real translations, so that tests see what users see
+import '@/lib/i18n';
 
 (globalThis as typeof globalThis & { __DEV__: boolean }).__DEV__ = true;
 
@@ -113,19 +115,7 @@ jest.mock('react-native-ssl-public-key-pinning', () => ({
   initializeSslPinning: jest.fn(async () => {}),
 }));
 
-jest.mock('i18next', () => ({
-  use: jest.fn().mockReturnThis(),
-  init: jest.fn().mockReturnThis(),
-  t: jest.fn((key: string) => key),
-  language: 'en',
-  changeLanguage: jest.fn(),
-}));
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en', changeLanguage: jest.fn() } }),
-  initReactI18next: { type: '3rdParty', init: jest.fn() },
-  Trans: ({ children }: any) => children,
-}));
+jest.mock('expo-localization', () => ({ getLocales: jest.fn(() => [{ languageCode: 'en' }]) }));
 
 if (!process.env.JEST_VERBOSE) {
   jest.spyOn(console, 'warn').mockImplementation(() => {});

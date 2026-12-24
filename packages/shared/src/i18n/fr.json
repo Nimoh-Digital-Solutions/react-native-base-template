@@ -1,1 +1,142 @@
-{}
+{
+  "auth": {
+    "forgotPassword": {
+      "backToSignIn": "Retour à la connexion",
+      "checkEmail": "Consultez vos e-mails",
+      "confirmationMessage": "Si un compte existe pour cette adresse, un lien est en route. Il est valable une heure.",
+      "description": "Saisissez votre adresse e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "emailPlaceholder": "Adresse e-mail",
+      "submit": "Envoyer le lien",
+      "title": "Mot de passe oublié ?"
+    },
+    "login": {
+      "continueWithGoogle": "Continuer avec Google",
+      "createAccount": "Créer un compte",
+      "emailPlaceholder": "E-mail ou nom d'utilisateur",
+      "forgotPassword": "Mot de passe oublié ?",
+      "googleNotConfigured": "La connexion Google n'est pas configurée.",
+      "googlePlayServicesRequired": "La connexion Google nécessite les services Google Play.",
+      "googleUnavailable": "La connexion Google ne fonctionne pas dans cette version de l'application.",
+      "invalidCredentials": "E-mail, nom d'utilisateur ou mot de passe incorrect.",
+      "noAccount": "Nouveau ici ?",
+      "orContinueWith": "ou",
+      "passwordPlaceholder": "Mot de passe",
+      "rateLimitCooldown": "Trop de tentatives. Réessayez dans {{seconds}} secondes.",
+      "rememberMe": "Rester connecté",
+      "signInButton": "Se connecter",
+      "title": "Connexion",
+      "welcomeBack": "Bon retour sur {{appName}}"
+    },
+    "logout": {
+      "confirm": "Se déconnecter",
+      "pending": "Déconnexion…",
+      "question": "Voulez-vous vraiment vous déconnecter ?"
+    },
+    "password": {
+      "hint": "Au moins {{min}} caractères",
+      "strength": {
+        "medium": "Correct",
+        "strong": "Fort",
+        "weak": "Faible"
+      }
+    },
+    "register": {
+      "acceptTerms": "J'accepte la politique de confidentialité et les conditions d'utilisation",
+      "confirmPassword": "Répétez le mot de passe",
+      "continueWithGoogle": "Continuer avec Google",
+      "createAccount": "Créer le compte",
+      "email": "Adresse e-mail",
+      "firstName": "Prénom",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "lastName": "Nom",
+      "password": "Mot de passe",
+      "signInLink": "Se connecter",
+      "success": "Compte créé",
+      "title": "Créez votre compte",
+      "username": "Nom d'utilisateur"
+    },
+    "verified": {
+      "errorTitle": "Ce lien ne fonctionne plus",
+      "expiredOrInvalid": "Il a expiré ou a déjà été utilisé.",
+      "successMessage": "Votre compte est prêt. Vous pouvez vous connecter.",
+      "successTitle": "Adresse e-mail confirmée"
+    },
+    "verifyEmail": {
+      "checkSpam": "Vérifiez vos courriers indésirables.",
+      "goToLogin": "Aller à la connexion",
+      "instructions": "Ouvrez le lien sur ce téléphone pour terminer la création de votre compte.",
+      "noEmail": "Pas d'e-mail ?",
+      "subtitle": "Nous vous avons envoyé un lien pour confirmer votre adresse e-mail.",
+      "title": "Consultez vos e-mails"
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "dismiss": "Fermer",
+    "hidePassword": "Masquer",
+    "loading": "Chargement…",
+    "offline": {
+      "backOnline": "De nouveau en ligne",
+      "banner": "Vous êtes hors ligne",
+      "serverDegraded": "Notre serveur rencontre des problèmes. Certaines fonctions peuvent être indisponibles."
+    },
+    "reload": "Recharger",
+    "showPassword": "Afficher",
+    "tryAgain": "Réessayer"
+  },
+  "countdown": {
+    "composite": "{{first}} {{second}}",
+    "day_one": "{{count}} jour",
+    "day_other": "{{count}} jours",
+    "hour_one": "{{count}} heure",
+    "hour_other": "{{count}} heures",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "now": "C'est maintenant !",
+    "startsIn": "Commence dans {{time}}",
+    "week_one": "{{count}} semaine",
+    "week_other": "{{count}} semaines"
+  },
+  "errors": {
+    "networkTimeout": "Le serveur n'a pas répondu à temps. Veuillez réessayer.",
+    "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour continuer.",
+    "serverError": "Notre serveur rencontre un problème. Veuillez réessayer plus tard.",
+    "somethingWentWrong": "Une erreur est survenue",
+    "unexpectedError": "Une erreur inattendue s'est produite. Rechargez pour continuer.",
+    "unknown": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "home": {
+    "greeting": "Bonjour {{name}}",
+    "placeholder": "Remplacez ceci par l'écran d'accueil de votre application",
+    "tab": "Accueil",
+    "welcome": "Bienvenue"
+  },
+  "settings": {
+    "biometric": "Déverrouiller l'application",
+    "biometricSubtitle": "Utilisez votre empreinte, votre visage ou le code de l'appareil pour continuer.",
+    "tab": "Réglages"
+  },
+  "splash": {
+    "loading": "Chargement…"
+  },
+  "validation": {
+    "acceptTerms": "Acceptez les conditions pour continuer",
+    "codeRequired": "Saisissez le code",
+    "confirmPassword": "Répétez le mot de passe",
+    "credentialRequired": "Saisissez votre e-mail ou nom d'utilisateur",
+    "currentPasswordRequired": "Saisissez votre mot de passe actuel",
+    "emailInvalid": "Saisissez une adresse e-mail valide",
+    "passwordRequired": "Saisissez votre mot de passe",
+    "passwordTooLong": "Ce mot de passe est trop long",
+    "passwordTooShort": "Utilisez au moins {{min}} caractères",
+    "passwordsDiffer": "Les mots de passe ne sont pas identiques",
+    "tooLong": "C'est trop long",
+    "usernameCharacters": "Les espaces et @ ne sont pas autorisés",
+    "usernameTooShort": "Utilisez au moins 2 caractères"
+  },
+  "welcome": {
+    "createAccount": "Créer un compte",
+    "signIn": "Se connecter",
+    "tagline": "Connectez-vous ou créez un compte pour commencer."
+  }
+}

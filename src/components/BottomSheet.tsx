@@ -10,6 +10,7 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useColors, useIsDark } from '@/hooks/useColors';
 import { useMotionDuration } from '@/hooks/useReduceMotion';
@@ -26,6 +27,7 @@ const BACKDROP_RGBA = { light: 'rgba(0,0,0,0.4)', dark: 'rgba(0,0,0,0.6)' } as c
 export function BottomSheet({ visible, onClose, children }: Props) {
   const { height: windowHeight } = useWindowDimensions();
   const c = useColors();
+  const { t } = useTranslation();
   const isDark = useIsDark();
   const duration = useMotionDuration(300);
   const translateY = useRef(new Animated.Value(windowHeight)).current;
@@ -79,7 +81,7 @@ export function BottomSheet({ visible, onClose, children }: Props) {
             },
           ]}
         >
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.dismiss')} />
         </Animated.View>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
