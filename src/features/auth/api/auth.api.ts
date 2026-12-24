@@ -16,31 +16,13 @@ export const authApi = {
       { headers: mobileHeaders },
     );
     const parsed = loginResponseSchema.parse(data);
-    return {
-      access_token: parsed.access_token,
-      refresh_token: parsed.refresh_token ?? '',
-      token_type: parsed.token_type,
-      expires_in: parsed.expires_in,
-      user: parsed.user,
-    };
+    return parsed;
   },
 
-  register: async (input: Omit<RegisterBaseInput, 'password_confirm'>): Promise<RegisterResponse> => {
-    const { data } = await axios.post(
-      `${API_URL}/auth/register/`,
-      {
-        username: input.username,
-        email: input.email,
-        first_name: input.first_name || '',
-        last_name: input.last_name || '',
-        password: input.password,
-        password_confirm: input.password,
-        privacy_policy_accepted: true,
-        terms_of_service_accepted: true,
-        ...(input.role !== undefined ? { role: input.role } : {}),
-      },
-      { headers: mobileHeaders },
-    );
+  register: async (input: RegisterBaseInput): Promise<RegisterResponse> => {
+    const { data } = await axios.post(`${API_URL}/auth/register/`, input, {
+      headers: mobileHeaders,
+    });
     return registerResponseSchema.parse(data);
   },
 
@@ -80,11 +62,8 @@ export const authApi = {
     });
   },
 
-  changePassword: async (input: Omit<ChangePasswordInput, 'confirm_new_password'>): Promise<void> => {
-    await http.post('/auth/password/change/', {
-      old_password: input.current_password,
-      new_password: input.new_password,
-    });
+  changePassword: async (input: ChangePasswordInput): Promise<void> => {
+    await http.post('/auth/password/change/', input);
   },
 
   googleSignIn: async (idToken: string): Promise<LoginResponse> => {

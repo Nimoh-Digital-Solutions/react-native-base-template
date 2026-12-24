@@ -10,7 +10,7 @@ interface AuthState {
   isHydrated: boolean;
 
   /** Called on login — stores tokens and a minimal user from the login response. */
-  setAuth: (user: LoginUser, accessToken: string, refreshToken: string) => void;
+  setAuth: (user: LoginUser, accessToken: string, refreshToken?: string) => void;
   /** Called after getMe() — replaces user with full profile including role. */
   setUser: (user: User) => void;
   logout: () => void;
@@ -31,7 +31,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
   isHydrated: false,
 
   setAuth: (loginUser, accessToken, refreshToken) => {
-    tokenStorage.setTokens(accessToken, refreshToken);
+    tokenStorage.setTokens(accessToken, refreshToken ?? '');
     setSentryUser(loginUser.id);
     set({ user: toUser(loginUser), isAuthenticated: true });
   },

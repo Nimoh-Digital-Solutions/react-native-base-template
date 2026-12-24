@@ -4,9 +4,6 @@ import type { ChangePasswordInput } from '@shared/schemas/auth.schema';
 
 export function useChangePassword() {
   return useMutation({
-    mutationFn: (input: ChangePasswordInput) => {
-      const { confirm_new_password, ...payload } = input;
-      return authApi.changePassword(payload);
-    },
+    mutationFn: (input: ChangePasswordInput) => authApi.changePassword(input),
   });
 }

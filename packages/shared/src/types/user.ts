@@ -1,42 +1,17 @@
-export type UserRole = 'user' | 'admin';
+import type { z } from 'zod';
+import type {
+  loginResponseSchema,
+  loginUserSchema,
+  registerResponseSchema,
+  tokenRefreshResponseSchema,
+  twoFactorChallengeSchema,
+  userSchema,
+} from '../schemas/user.schema';
 
-export interface LoginUser {
-  id: string;
-  email: string;
-  username?: string;
-  first_name: string;
-  last_name: string;
-  email_verified?: boolean;
-}
-
-export interface User {
-  id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  username?: string;
-  email_verified?: boolean;
-  role: UserRole | null;
-  avatar?: string;
-}
-
-export interface AuthTokens {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-}
-
-export interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-  user: LoginUser;
-}
-
-export interface RegisterResponse {
-  message: string;
-  user_id: string;
-  email: string;
-}
+export type LoginUser = z.infer<typeof loginUserSchema>;
+export type User = z.infer<typeof userSchema>;
+export type LoginResponse = z.infer<typeof loginResponseSchema>;
+export type TwoFactorChallenge = z.infer<typeof twoFactorChallengeSchema>;
+export type SignInResponse = LoginResponse | TwoFactorChallenge;
+export type RegisterResponse = z.infer<typeof registerResponseSchema>;
+export type AuthTokens = z.infer<typeof tokenRefreshResponseSchema>;

@@ -115,6 +115,7 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1",
       "^@shared/(.*)$": "<rootDir>/packages/shared/src/$1",
+      "^zod$": "<rootDir>/node_modules/zod",
       "^expo/virtual/env$": "<rootDir>/src/__mocks__/expo-env.ts"
     },
     "moduleFileExtensions": [

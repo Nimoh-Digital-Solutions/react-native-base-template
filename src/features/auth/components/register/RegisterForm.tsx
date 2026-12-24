@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, Pressable, type TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Controller, type Control, type FieldErrors } from 'react-hook-form';
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type FieldErrors,
+  type UseFormSetValue,
+} from 'react-hook-form';
 import { User, Mail, Lock, AtSign, Check } from 'lucide-react-native';
 
-import type { RegisterBaseInput } from '@shared/schemas/auth.schema';
+import { PASSWORD_MIN_LENGTH, type RegisterBaseInput } from '@shared/schemas/auth.schema';
 import { PasswordStrengthIndicator } from '../PasswordStrengthIndicator';
 import { AuthInput } from '../AuthInput';
 import { AuthButton } from '../AuthButton';
@@ -13,13 +19,14 @@ import { useColors } from '@/hooks/useColors';
 
 type RegisterFormProps = {
   control: Control<RegisterBaseInput>;
+  setValue: UseFormSetValue<RegisterBaseInput>;
   errors: FieldErrors<RegisterBaseInput>;
   watchPassword: string;
-  usernameRef: React.RefObject<any>;
-  lastNameRef: React.RefObject<any>;
-  emailRef: React.RefObject<any>;
-  passwordRef: React.RefObject<any>;
-  confirmPasswordRef: React.RefObject<any>;
+  usernameRef: React.RefObject<TextInput | null>;
+  lastNameRef: React.RefObject<TextInput | null>;
+  emailRef: React.RefObject<TextInput | null>;
+  passwordRef: React.RefObject<TextInput | null>;
+  confirmPasswordRef: React.RefObject<TextInput | null>;
   showPassword: boolean;
   setShowPassword: (v: boolean) => void;
   showConfirmPassword: boolean;
@@ -31,6 +38,7 @@ type RegisterFormProps = {
 
 export function RegisterForm({
   control,
+  setValue,
   errors,
   watchPassword,
   usernameRef,
@@ -48,7 +56,7 @@ export function RegisterForm({
 }: RegisterFormProps) {
   const { t } = useTranslation();
   const c = useColors();
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const termsAccepted = useWatch({ control, name: 'terms_of_service_accepted' });
 
   return (
     <>
@@ -153,7 +161,7 @@ export function RegisterForm({
             ref={passwordRef}
             label={t('auth.register.password')}
             icon={Lock}
-            placeholder="Min. 8 characters"
+            placeholder={t('auth.password.hint', { min: PASSWORD_MIN_LENGTH })}
             secureTextEntry={!showPassword}
             returnKeyType="next"
             onSubmitEditing={() => confirmPasswordRef.current?.focus()}
@@ -198,19 +206,39 @@ export function RegisterForm({
         )}
       />
 
-      <Pressable
-        style={s.termsRow}
-        onPress={() => setTermsAccepted(!termsAccepted)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: termsAccepted }}
-      >
-        <View style={[s.checkbox, { borderColor: termsAccepted ? c.brand.deep : c.border.default, backgroundColor: termsAccepted ? c.brand.deep : 'transparent' }]}>
-          {termsAccepted && <Check size={14} color="#fff" />}
-        </View>
-        <Text style={[s.termsText, { color: c.text.secondary }]}>
-          {t('auth.register.acceptTerms', { defaultValue: 'I agree to the Privacy Policy and Terms of Service' })}
-        </Text>
-      </Pressable>
+      <Controller
+        control={control}
+        name="terms_of_service_accepted"
+        render={({ field: { onChange, value } }) => (
+          <Pressable
+            style={s.termsRow}
+            onPress={() => {
+              onChange(!value);
+              // One checkbox for both; the backend records each consent
+              setValue('privacy_policy_accepted', !value);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: value }}
+          >
+            <View
+              style={[
+                s.checkbox,
+                {
+                  borderColor: value ? c.brand.deep : c.border.default,
+                  backgroundColor: value ? c.brand.deep : 'transparent',
+                },
+              ]}
+            >
+              {value && <Check size={14} color="#fff" />}
+            </View>
+            <Text style={[s.termsText, { color: c.text.secondary }]}>
+              {t('auth.register.acceptTerms', {
+                defaultValue: 'I agree to the Privacy Policy and Terms of Service',
+              })}
+            </Text>
+          </Pressable>
+        )}
+      />
 
       <AuthButton
         label={isRegisterPending ? t('common.loading') : t('auth.register.createAccount')}

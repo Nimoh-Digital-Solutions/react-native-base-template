@@ -42,6 +42,7 @@ export function RegisterScreen() {
     watch,
     formState: { errors },
     setError,
+    setValue,
   } = useForm<RegisterBaseInput>({
     resolver: zodResolver(registerBaseSchema),
     defaultValues: {
@@ -51,6 +52,8 @@ export function RegisterScreen() {
       email: '',
       password: '',
       password_confirm: '',
+      privacy_policy_accepted: false,
+      terms_of_service_accepted: false,
     },
   });
 
@@ -96,6 +99,7 @@ export function RegisterScreen() {
       <RegisterHero />
       <RegisterForm
         control={control}
+        setValue={setValue}
         errors={errors}
         watchPassword={watchPassword}
         usernameRef={usernameRef}
