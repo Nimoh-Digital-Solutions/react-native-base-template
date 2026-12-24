@@ -5,12 +5,13 @@ Production-ready Expo (React Native) app template with authentication, navigatio
 ## Features
 
 - **Expo SDK 54** with New Architecture enabled
-- **Authentication** — Email/password, Google Sign-In (optional), forgot password, email verification
+- **Authentication** — Email/password, two-factor codes, Google Sign-In (optional), forgot password, email verification
 - **Navigation** — React Navigation 7 (native stack + bottom tabs)
-- **State Management** — Zustand (auth + theme stores), TanStack Query v5 with MMKV persistence
-- **Networking** — Axios with Bearer token injection, 401 refresh queue, circuit breaker, WebSocket client
-- **Security** — SecureStore tokens, biometric gate, SSL pinning (optional), Sentry error tracking
-- **Theming** — Dark mode support with system preference sync
+- **State Management** — Zustand (auth + theme stores), TanStack Query v5, kept in encrypted MMKV storage for offline use and cleared at sign-out
+- **Networking** — Axios with automatic token refresh, a queue for changes made offline, live updates over a WebSocket
+- **Push notifications** — Registered with the backend when the user turns them on in the settings
+- **Security** — Tokens in SecureStore on this device only, lock with fingerprint, face or device code, certificate pinning (optional), Sentry error tracking
+- **Theming** — Light and dark, follows the phone
 - **i18n** — i18next with English, French, and Dutch
 - **Shared Code** — `packages/shared/` with TypeScript types and Zod schemas consumed by both web and mobile via `@shared/*` alias
 - **Testing** — Jest + React Native Testing Library
@@ -49,9 +50,36 @@ Production-ready Expo (React Native) app template with authentication, navigatio
 ## Quick Start
 
 ```bash
+cp .env.example .env   # the address of your backend
 yarn install
-yarn start
+yarn ios               # or: yarn android. Builds the app the first time
+yarn start             # later on
 ```
+
+On an Android emulator, `localhost` is the emulator itself: use `http://10.0.2.2:8000/api/v1`.
+On a real phone, use the address of your computer in your network.
+
+## Before you release
+
+Set the real `https://` address of your backend in `eas.json`, for `preview` and
+`production`. `yarn check-env production` says whether it is ready. The build and update
+commands below run it first, so that no release calls `localhost`.
+
+Production builds upload source maps to Sentry. Set `SENTRY_ORG`, `SENTRY_PROJECT` and
+`SENTRY_AUTH_TOKEN` in EAS, or `SENTRY_DISABLE_AUTO_UPLOAD` to `true` in the `production`
+profile when you don't use Sentry.
+
+## Working with the backend
+
+Made for [nimoh-be-django-base](https://github.com/Nimoh-Digital-Solutions/be-django-base) 0.12 or later.
+
+- Set `MOBILE_APP_SCHEME` in the backend to the `scheme` in `app.json`. The link in the
+  verification email then opens the app.
+- For Google sign-in, add your client IDs to `GOOGLE_MOBILE_CLIENT_IDS` in the backend.
+- Receive live updates with `useUserEvents((event) => …)`. The backend sends them with
+  `send_user_event()`.
+- A push notification opens a screen when its `data` has a `url`, such as `myapp://settings`.
+- Send changes that may wait for a connection with `enqueueMutation()`.
 
 ## Google Sign-In Setup (Optional)
 
@@ -103,8 +131,9 @@ WebSocket, and it is off in development.
 | `yarn lint` | ESLint |
 | `yarn test` | Run Jest tests |
 | `yarn prebuild` | Generate native projects |
-| `yarn build:ios` | EAS Build for iOS |
-| `yarn build:android` | EAS Build for Android |
+| `yarn check-env production` | Check the settings of a build profile |
+| `yarn build:ios`, `yarn build:android` | Development build for a phone. Add `:preview` or `:prod` for the others |
+| `yarn update:staging "message"`, `yarn update:production "message"` | Send new code to installed apps |
 
 ## Tokenization
 

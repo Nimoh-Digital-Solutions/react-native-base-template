@@ -4,7 +4,7 @@ import { tokenStorage } from '@/lib/storage';
 import { addBreadcrumb } from '@/lib/sentry';
 import { refreshTokens } from './session';
 
-/** What the backend's `notify_user()` sends, for example `{ type: 'order.updated', data: {...} }`. */
+/** What the backend's `send_user_event()` sends, for example `{ type: 'order.updated', data: {...} }`. */
 export type WSEvent = { type: string; data?: unknown; [key: string]: unknown };
 
 type Listener = (event: WSEvent) => void;

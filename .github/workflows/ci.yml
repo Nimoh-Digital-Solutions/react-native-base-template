@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, lint, tests, bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the template itself has {{NAMES}}. In a new app, this step does nothing.
+      - name: Fill in the template
+        run: |
+          files=$(git grep -lE '\{\{[A-Z_]+\}\}' -- ':!README.md' ':!.github' || true)
+          [ -z "$files" ] || sed -i \
+            -e 's/{{PROJECT_NAME}}/demo-app/g' \
+            -e 's/{{PROJECT_SLUG}}/demoapp/g' \
+            -e 's/{{BUNDLE_ID}}/com.example.demoapp/g' \
+            -e 's#{{API_URL}}#http://localhost:8000/api/v1#g' \
+            -e 's/{{EAS_PROJECT_ID}}/00000000-0000-0000-0000-000000000000/g' \
+            $files
+
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # After you commit yarn.lock, use --immutable
+      - run: yarn install --no-immutable
+      - run: yarn type-check
+      # The website of a full project uses this folder too, so it has its own packages
+      - run: npm install --no-audit --no-fund --no-package-lock && npm run type-check
+        working-directory: packages/shared
+      - run: yarn lint --max-warnings 0
+      - run: yarn test --ci
+      # A new release of a package must not block your work, so this only warns
+      - name: Versions that fit this Expo SDK
+        run: npx expo install --check
+        continue-on-error: true
+      - name: Bundle for iOS and Android
+        run: npx expo export --platform ios --platform android
+        env:
+          EXPO_PUBLIC_API_URL: https://api.example.com/api/v1
