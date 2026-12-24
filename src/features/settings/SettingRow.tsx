@@ -20,7 +20,7 @@ export function SettingRow({ label, value, disabled, onChange }: SettingRowProps
         onValueChange={onChange}
         disabled={disabled}
         accessibilityLabel={label}
-        trackColor={{ true: c.brand.deep }}
+        trackColor={{ true: c.brand.purple }}
       />
     </View>
   );

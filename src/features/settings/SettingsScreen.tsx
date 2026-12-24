@@ -61,7 +61,7 @@ export function SettingsScreen() {
     <View style={[s.settingsContainer, { backgroundColor: c.neutral[50] }]}>
       <View style={[s.profileCard, { backgroundColor: c.surface.white }, shadows.card]}>
         <View style={[s.profileAvatar, { backgroundColor: c.brand.deep }]}>
-          <User size={24} color="#fff" />
+          <User size={24} color={c.text.inverse} />
         </View>
         <View style={s.profileInfo}>
           <Text style={[s.profileName, { color: c.text.primary }]}>

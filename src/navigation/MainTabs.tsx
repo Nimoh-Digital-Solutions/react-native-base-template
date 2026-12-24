@@ -18,7 +18,7 @@ function HomeScreen() {
   return (
     <View style={[s.center, { backgroundColor: c.neutral[50] }]}>
       <View style={[s.avatarCircle, { backgroundColor: c.brand.deep }]}>
-        <Text style={s.avatarText}>
+        <Text style={[s.avatarText, { color: c.text.inverse }]}>
           {(user?.first_name?.[0] ?? user?.email?.[0] ?? '?').toUpperCase()}
         </Text>
       </View>
@@ -80,7 +80,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
   },
-  avatarText: { color: '#fff', fontSize: 26, fontWeight: '800' },
+  avatarText: { fontSize: 26, fontWeight: '800' },
   title: { ...typography.title, fontSize: 24, marginBottom: spacing.sm },
   subtitle: { ...typography.subtitle, textAlign: 'center' },
 });

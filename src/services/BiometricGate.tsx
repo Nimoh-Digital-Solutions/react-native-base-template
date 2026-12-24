@@ -89,7 +89,7 @@ export function BiometricGate({ children }: { children: React.ReactNode }) {
         ]}
         accessibilityRole="button"
       >
-        <Text style={s.retryText}>{t('common.tryAgain')}</Text>
+        <Text style={[s.retryText, { color: c.text.inverse }]}>{t('common.tryAgain')}</Text>
       </Pressable>
       <Pressable
         onPress={handleLogout}
@@ -121,7 +121,7 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing['2xl'],
     ...shadows.button,
   },
-  retryText: { ...typography.button, color: '#fff' },
+  retryText: { ...typography.button },
   logoutLink: { marginTop: spacing.lg, padding: spacing.sm },
   logoutText: { ...typography.link },
 });

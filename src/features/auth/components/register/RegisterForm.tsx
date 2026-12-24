@@ -226,7 +226,7 @@ export function RegisterForm({
                 },
               ]}
             >
-              {value && <Check size={14} color="#fff" />}
+              {value && <Check size={14} color={c.text.inverse} />}
             </View>
             <Text style={[s.termsText, { color: c.text.secondary }]}>
               {t('auth.register.acceptTerms')}

@@ -23,7 +23,7 @@ export function WelcomeScreen() {
     <View style={[s.container, { backgroundColor: c.neutral[50], paddingTop: insets.top }]}>
       <View style={s.hero}>
         <View style={[s.logoCircle, { backgroundColor: c.brand.deep }]}>
-          <Text style={s.logoText}>{APP_NAME.charAt(0).toUpperCase()}</Text>
+          <Text style={[s.logoText, { color: c.text.inverse }]}>{APP_NAME.charAt(0).toUpperCase()}</Text>
         </View>
 
         <Text style={[s.title, { color: c.text.primary }]}>{APP_NAME}</Text>
@@ -36,7 +36,7 @@ export function WelcomeScreen() {
           onPress={() => nav.navigate('Login')}
           accessibilityRole="button"
         >
-          <Text style={s.primaryBtnText}>
+          <Text style={[s.primaryBtnText, { color: c.text.inverse }]}>
             {t('welcome.signIn')}
           </Text>
         </Pressable>
@@ -75,7 +75,6 @@ const s = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   logoText: {
-    color: '#fff',
     fontSize: 36,
     fontWeight: '800',
   },
@@ -101,7 +100,6 @@ const s = StyleSheet.create({
   },
   primaryBtn: {},
   primaryBtnText: {
-    color: '#fff',
     ...typography.button,
   },
   secondaryBtn: {
