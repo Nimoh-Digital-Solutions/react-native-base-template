@@ -3,6 +3,7 @@ import type { User, LoginUser } from '@shared/types/user';
 import { tokenStorage } from '@/lib/storage';
 import { clearQueryCache } from '@/lib/queryClient';
 import { clearMutationQueue } from '@/lib/offlineMutationQueue';
+import { identifyUser, resetAnalytics } from '@/lib/analytics';
 import { setSentryUser } from '@/lib/sentry';
 import { onSessionEnded } from '@/services/session';
 
@@ -35,11 +36,13 @@ export const useAuthStore = create<AuthState>()((set) => ({
   setAuth: (loginUser, accessToken, refreshToken) => {
     tokenStorage.setTokens(accessToken, refreshToken ?? '');
     setSentryUser(loginUser.id);
+    identifyUser(loginUser.id);
     set({ user: toUser(loginUser), isAuthenticated: true });
   },
 
   setUser: (user) => {
     setSentryUser(user.id);
+    identifyUser(user.id);
     tokenStorage.setUser(user);
     set({ user });
   },
@@ -50,6 +53,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
     // Or the next user would send them
     clearMutationQueue();
     setSentryUser(null);
+    resetAnalytics();
     set({ user: null, isAuthenticated: false });
   },
 

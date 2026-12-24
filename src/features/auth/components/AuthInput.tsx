@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { type Ref } from 'react';
 import {
   View,
   TextInput,
@@ -12,6 +12,7 @@ import { useColors } from '@/hooks/useColors';
 import { typography, spacing, radius } from '@/constants/theme';
 
 type AuthInputProps = TextInputProps & {
+  ref?: Ref<TextInput>;
   label?: string;
   icon?: LucideIcon;
   error?: string;
@@ -21,60 +22,69 @@ type AuthInputProps = TextInputProps & {
   };
 };
 
-export const AuthInput = forwardRef<TextInput, AuthInputProps>(
-  ({ label, icon: Icon, error, rightAction, style, ...rest }, ref) => {
-    const c = useColors();
+export function AuthInput({
+  label,
+  icon: Icon,
+  error,
+  rightAction,
+  style,
+  ref,
+  ...rest
+}: AuthInputProps) {
+  const c = useColors();
 
-    return (
-      <View style={s.field}>
-        {label && <Text style={[s.label, { color: c.text.primary }]}>{label}</Text>}
-        <View
+  return (
+    <View style={s.field}>
+      {label && <Text style={[s.label, { color: c.text.primary }]}>{label}</Text>}
+      <View
+        style={[
+          s.inputRow,
+          {
+            backgroundColor: c.surface.input,
+            borderColor: error ? c.border.error : c.border.default,
+          },
+        ]}
+      >
+        {Icon && (
+          <View style={s.iconWrap}>
+            <Icon size={18} color={c.text.placeholder} />
+          </View>
+        )}
+        <TextInput
+          ref={ref}
           style={[
-            s.inputRow,
-            {
-              backgroundColor: c.surface.input,
-              borderColor: error ? c.border.error : c.border.default,
-            },
+            s.input,
+            { color: c.text.input },
+            Icon && s.inputWithIcon,
+            rightAction && s.inputWithRight,
+            style,
           ]}
-        >
-          {Icon && (
-            <View style={s.iconWrap}>
-              <Icon size={18} color={c.text.placeholder} />
-            </View>
-          )}
-          <TextInput
-            ref={ref}
-            style={[
-              s.input,
-              { color: c.text.input },
-              Icon && s.inputWithIcon,
-              rightAction && s.inputWithRight,
-              style,
-            ]}
-            placeholderTextColor={c.text.placeholder}
-            {...rest}
-          />
-          {rightAction && (
-            <Pressable
-              onPress={rightAction.onPress}
-              style={s.rightAction}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={rightAction.label}
-            >
-              <Text style={[s.rightActionText, { color: c.text.secondary }]}>
-                {rightAction.label}
-              </Text>
-            </Pressable>
-          )}
-        </View>
-        {error && <Text style={[s.error, { color: c.status.error }]}>{error}</Text>}
+          placeholderTextColor={c.text.placeholder}
+          {...rest}
+        />
+        {rightAction && (
+          <Pressable
+            onPress={rightAction.onPress}
+            style={s.rightAction}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={rightAction.label}
+          >
+            <Text style={[s.rightActionText, { color: c.text.secondary }]}>
+              {rightAction.label}
+            </Text>
+          </Pressable>
+        )}
       </View>
-    );
-  },
-);
-
-AuthInput.displayName = 'AuthInput';
+      {error && (
+        // Screen readers say it when it appears
+        <Text style={[s.error, { color: c.status.error }]} accessibilityLiveRegion="polite" role="alert">
+          {error}
+        </Text>
+      )}
+    </View>
+  );
+}
 
 const s = StyleSheet.create({
   field: { marginBottom: spacing.md },

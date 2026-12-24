@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { resetAnalytics } from '@/lib/analytics';
 import { tokenStorage } from '@/lib/storage';
 import { unregisterPushDevice } from '@/services/push';
 import { authApi } from '../api/auth.api';
@@ -17,7 +16,6 @@ export function useLogout() {
       const refreshToken = tokenStorage.getRefresh();
       // Don't wait for the server: signing out has to work without a connection
       if (refreshToken) void authApi.logout(refreshToken);
-      resetAnalytics();
       useAuthStore.getState().logout();
     },
     // React Query would hold it back while offline

@@ -24,7 +24,7 @@ export function AuthLogo({ size = 'md', showName = false }: AuthLogoProps) {
           source={logoSource}
           style={{ width: dim, height: dim, borderRadius: 12 }}
           resizeMode="contain"
-          accessibilityLabel={`${APP_NAME} logo`}
+          accessibilityLabel={APP_NAME}
         />
       </View>
       {showName && (

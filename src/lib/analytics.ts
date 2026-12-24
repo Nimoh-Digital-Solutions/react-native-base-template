@@ -1,21 +1,13 @@
-import { addBreadcrumb } from '@/lib/sentry';
+/**
+ * A place for your analytics. Nothing is sent anywhere until you call your provider here.
+ * The app already calls these at the right moments. Ask for consent first where needed.
+ */
+export function initAnalytics() {}
 
-let enabled = false;
+/** Called when a user signs in or the app starts. Leave out names and email addresses. */
+export function identifyUser(_userId: string) {}
 
-export function initAnalytics() {
-  if (__DEV__) return;
-  enabled = true;
-  addBreadcrumb('analytics', 'Analytics initialised (stub — integrate your provider)');
-}
+/** Called when the session ends, whatever the reason. */
+export function resetAnalytics() {}
 
-export function identifyUser(_userId: string, _traits?: Record<string, unknown>) {
-  if (!enabled) return;
-}
-
-export function resetAnalytics() {
-  // Reset analytics state on logout
-}
-
-export function track(_event: string, _properties?: Record<string, unknown>) {
-  if (!enabled) return;
-}
+export function track(_event: string, _properties?: Record<string, unknown>) {}

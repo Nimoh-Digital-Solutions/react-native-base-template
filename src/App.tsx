@@ -1,6 +1,6 @@
 import React from 'react';
 import { registerRootComponent } from 'expo';
-import { View, ActivityIndicator, StyleSheet, Text, TextInput } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,11 +22,6 @@ import { PushGate } from '@/services/PushGate';
 import { configureNotifications } from '@/services/push';
 import { ThemeGate } from '@/services/ThemeGate';
 import { useThemeStore } from '@/stores/themeStore';
-
-if ((Text as any).defaultProps == null) (Text as any).defaultProps = {};
-(Text as any).defaultProps.maxFontSizeMultiplier = 1.5;
-if ((TextInput as any).defaultProps == null) (TextInput as any).defaultProps = {};
-(TextInput as any).defaultProps.maxFontSizeMultiplier = 1.5;
 
 initSentry();
 initAnalytics();
