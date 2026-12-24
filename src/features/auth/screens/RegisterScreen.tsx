@@ -11,8 +11,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParams } from '@/navigation/types';
 import { useRegister } from '../hooks/useRegister';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { useGoogleSignIn } from '../hooks/useGoogleSignIn';
+import { isGoogleSignInAvailable, useGoogleSignIn } from '../hooks/useGoogleSignIn';
 import { showSuccessToast, showErrorToast } from '@/components/Toast';
+import { errorMessage, serverMessages } from '@/services/apiErrors';
 
 import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
 import { RegisterFooter } from '../components/register/RegisterFooter';
@@ -42,6 +43,7 @@ export function RegisterScreen() {
     watch,
     formState: { errors },
     setError,
+    setValue,
   } = useForm<RegisterBaseInput>({
     resolver: zodResolver(registerBaseSchema),
     defaultValues: {
@@ -51,6 +53,8 @@ export function RegisterScreen() {
       email: '',
       password: '',
       password_confirm: '',
+      privacy_policy_accepted: false,
+      terms_of_service_accepted: false,
     },
   });
 
@@ -62,40 +66,23 @@ export function RegisterScreen() {
         showSuccessToast(t('auth.register.success'));
         navigation.navigate('VerificationPending', { email: data.email });
       },
-      onError: (error: any) => {
-        const detail = error?.response?.data;
-        if (detail?.email) {
-          setError('email', { message: t('auth.register.emailExists') });
-        } else if (detail?.username) {
-          const msg = Array.isArray(detail.username) ? detail.username[0] : detail.username;
-          setError('username', { message: msg });
-        } else {
-          showErrorToast(t('errors.unknown'));
+      onError: (error) => {
+        const { form, fields } = serverMessages(error);
+        const shown = Object.keys(data) as (keyof RegisterBaseInput)[];
+        for (const name of shown) {
+          if (fields[name]) setError(name, { message: fields[name] });
         }
+        if (form || !shown.some((name) => fields[name])) showErrorToast(errorMessage(error));
       },
     });
   });
-
-  async function handleGooglePress() {
-    const result = await google.signIn();
-    if (!result.success && result.error !== 'cancelled') {
-      const msg =
-        result.error === 'unavailable'
-          ? t('auth.login.googleUnavailable')
-          : result.error === 'google_not_configured'
-            ? t('auth.login.googleNotConfigured')
-            : result.error === 'play_services'
-              ? t('auth.login.googlePlayServicesRequired')
-              : t('errors.unknown');
-      showErrorToast(msg);
-    }
-  }
 
   return (
     <AuthScreenWrapper>
       <RegisterHero />
       <RegisterForm
         control={control}
+        setValue={setValue}
         errors={errors}
         watchPassword={watchPassword}
         usernameRef={usernameRef}
@@ -111,7 +98,9 @@ export function RegisterScreen() {
         isOnline={isOnline}
         isRegisterPending={register.isPending}
       />
-      <RegisterSocialAuth googlePending={google.isPending} onGooglePress={handleGooglePress} />
+      {isGoogleSignInAvailable && (
+        <RegisterSocialAuth googlePending={google.isPending} onGooglePress={google.signIn} />
+      )}
       <RegisterFooter />
     </AuthScreenWrapper>
   );

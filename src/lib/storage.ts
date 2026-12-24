@@ -1,22 +1,12 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { User } from '@shared/types/user';
+import { userSchema } from '@shared/schemas/user.schema';
 
-// MMKV is faster (synchronous) but requires native modules — unavailable in Expo Go.
-// We try to load it at startup; production EAS builds will succeed, Expo Go will fall back.
-let mmkvInstance: import('react-native-mmkv').MMKV | null = null;
-if (Platform.OS !== 'web') {
-  try {
-    // Sync optional native dep — ESM would run before try/catch can handle missing native module in Expo Go.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { MMKV } = require('react-native-mmkv');
-    mmkvInstance = new MMKV({ id: 'app-query-cache' });
-  } catch {
-    // Expo Go — MMKV unavailable, will use AsyncStorage below
-  }
-}
-
-export const usesMmkv = mmkvInstance !== null;
+/** Only on this phone, not in backups, and only while it is unlocked. */
+const SECURE: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
 
 /**
  * Platform-aware key-value storage.
@@ -34,14 +24,14 @@ const kv = {
     if (Platform.OS === 'web') {
       sessionStorage.setItem(key, value);
     } else {
-      SecureStore.setItem(key, value);
+      SecureStore.setItem(key, value, SECURE);
     }
   },
   remove(key: string) {
     if (Platform.OS === 'web') {
       sessionStorage.removeItem(key);
     } else {
-      SecureStore.deleteItemAsync(key);
+      void SecureStore.deleteItemAsync(key);
     }
   },
 };
@@ -51,6 +41,9 @@ const Keys = {
   REFRESH_TOKEN: 'refresh_token',
   REMEMBER_ME: 'remember_me',
   BIOMETRIC_ENABLED: 'biometric_enabled',
+  USER: 'user',
+  PUSH_ENABLED: 'push_enabled',
+  PUSH_TOKEN: 'push_token',
 } as const;
 
 export const tokenStorage = {
@@ -66,6 +59,20 @@ export const tokenStorage = {
   clearAll: () => {
     kv.remove(Keys.ACCESS_TOKEN);
     kv.remove(Keys.REFRESH_TOKEN);
+    kv.remove(Keys.USER);
+  },
+
+  /** The profile seen last, to open the app without a connection. */
+  getUser: (): User | null => {
+    try {
+      return userSchema.parse(JSON.parse(kv.get(Keys.USER) ?? ''));
+    } catch {
+      return null;
+    }
+  },
+
+  setUser: (user: User) => {
+    kv.set(Keys.USER, JSON.stringify(userSchema.parse(user)));
   },
 
   getRememberMe: (): boolean => kv.get(Keys.REMEMBER_ME) !== 'false',
@@ -79,29 +86,18 @@ export const tokenStorage = {
   setBiometricEnabled: (value: boolean) => {
     kv.set(Keys.BIOMETRIC_ENABLED, String(value));
   },
-};
 
-// Sync storage used when MMKV is available (production EAS builds)
-export const syncQueryStorage = mmkvInstance
-  ? {
-      getItem: (key: string): string | null => mmkvInstance!.getString(key) ?? null,
-      setItem: (key: string, value: string) => mmkvInstance!.set(key, value),
-      removeItem: (key: string) => mmkvInstance!.delete(key),
-    }
-  : null;
+  getPushEnabled: (): boolean => kv.get(Keys.PUSH_ENABLED) === 'true',
 
-// Async fallback for Expo Go / web (query cache is non-sensitive, use localStorage)
-export const asyncQueryStorage = {
-  getItem: async (key: string): Promise<string | null> => {
-    if (Platform.OS === 'web') return localStorage.getItem(key);
-    return AsyncStorage.getItem(key);
+  setPushEnabled: (value: boolean) => {
+    kv.set(Keys.PUSH_ENABLED, String(value));
   },
-  setItem: async (key: string, value: string): Promise<void> => {
-    if (Platform.OS === 'web') { localStorage.setItem(key, value); return; }
-    await AsyncStorage.setItem(key, value);
-  },
-  removeItem: async (key: string): Promise<void> => {
-    if (Platform.OS === 'web') { localStorage.removeItem(key); return; }
-    await AsyncStorage.removeItem(key);
+
+  /** The address that the backend sends notifications to, once it knows it. */
+  getPushToken: (): string | null => kv.get(Keys.PUSH_TOKEN),
+
+  setPushToken: (token: string | null) => {
+    if (token) kv.set(Keys.PUSH_TOKEN, token);
+    else kv.remove(Keys.PUSH_TOKEN);
   },
 };

@@ -1,7 +1,7 @@
-import { QueryClient } from '@tanstack/react-query';
+import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { syncQueryStorage, asyncQueryStorage, usesMmkv } from './storage';
+import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
+import { kvStore } from './kvStore';
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
   if (failureCount >= 2) return false;
@@ -23,13 +23,25 @@ export const queryClient = new QueryClient({
   },
 });
 
-// Production (EAS builds): MMKV sync persister — faster, no async overhead.
-// Expo Go / web: AsyncStorage fallback.
-export const queryPersister = usesMmkv
-  ? createSyncStoragePersister({ storage: syncQueryStorage!, key: 'app-rq-cache' })
-  : createAsyncStoragePersister({ storage: asyncQueryStorage, key: 'app-rq-cache' });
+const persister = createSyncStoragePersister({ storage: kvStore, key: 'app-rq-cache' });
 
-// Bump when query data shape changes (e.g. useQuery → useInfiniteQuery migration).
-// Must be passed via persistOptions on PersistQueryClientProvider, NOT to the persister
-// constructor — createSyncStoragePersister/createAsyncStoragePersister ignore the buster param.
-export const CACHE_BUSTER = 'v1';
+/**
+ * What is kept to show without a connection, encrypted. Leave out a query with data
+ * that should not be stored at all: `useQuery({ ..., meta: { persist: false } })`.
+ */
+export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
+  persister,
+  maxAge: 24 * 60 * 60 * 1000,
+  // Change this when the shape of cached data changes
+  buster: 'v2',
+  dehydrateOptions: {
+    shouldDehydrateQuery: (query) =>
+      defaultShouldDehydrateQuery(query) && query.meta?.persist !== false,
+  },
+};
+
+/** Forget all data of the user, in memory and on the phone. */
+export function clearQueryCache() {
+  queryClient.clear();
+  void persister.removeClient();
+}

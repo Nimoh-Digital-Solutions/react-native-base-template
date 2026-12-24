@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,14 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { loginSchema } from '@shared/schemas/auth.schema';
 import type { LoginInput } from '@shared/schemas/auth.schema';
 import type { AuthStackParams } from '@/navigation/types';
-import { useLogin } from '../hooks/useLogin';
+import { authApi } from '../api/auth.api';
+import { useSignIn } from '../hooks/useSignIn';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { tokenStorage } from '@/lib/storage';
 import { showErrorToast } from '@/components/Toast';
-import { useGoogleSignIn } from '../hooks/useGoogleSignIn';
+import { errorMessage, errorStatus } from '@/services/apiErrors';
+import { APP_NAME } from '@/constants/app';
+import { isGoogleSignInAvailable, useGoogleSignIn } from '../hooks/useGoogleSignIn';
 
 import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
 import { LoginHero } from '../components/login/LoginHero';
@@ -27,7 +30,7 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 export function LoginScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<AuthStackParams>>();
-  const login = useLogin();
+  const login = useSignIn(authApi.login);
   const google = useGoogleSignIn();
   const { isOnline } = useNetworkStatus();
 
@@ -48,14 +51,12 @@ export function LoginScreen() {
     defaultValues: { email_or_username: '', password: '' },
   });
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && !tokenStorage.getRememberMe()) {
-        tokenStorage.clearAll();
-      }
-    });
-    return () => subscription.remove();
-  }, []);
+  useEffect(
+    () => () => {
+      if (cooldownTimer.current) clearInterval(cooldownTimer.current);
+    },
+    [],
+  );
 
   const isRateLimited = cooldownSeconds > 0;
 
@@ -84,16 +85,17 @@ export function LoginScreen() {
       onSuccess: () => {
         setFailedAttempts([]);
       },
-      onError: () => {
-        recordFailedAttempt();
-        showErrorToast(t('auth.login.invalidCredentials'));
+      onError: (error) => {
+        const status = errorStatus(error);
+        if (status === 400 || status === 401) recordFailedAttempt();
+        showErrorToast(errorMessage(error, t('auth.login.invalidCredentials')));
       },
     });
   });
 
   return (
     <AuthScreenWrapper>
-      <LoginHero title={t('auth.login.title')} subtitle={t('auth.login.welcomeBack', { appName: t('app.name') })} />
+      <LoginHero title={t('auth.login.title')} subtitle={t('auth.login.welcomeBack', { appName: APP_NAME })} />
 
       <LoginForm
         control={control}
@@ -122,25 +124,14 @@ export function LoginScreen() {
         offlineMessage={t('errors.offline')}
       />
 
-      <LoginSocialAuth
-        dividerLabel={t('auth.login.orContinueWith')}
-        googleLabel={t('auth.login.continueWithGoogle')}
-        googleDisabled={google.isPending}
-        onGooglePress={async () => {
-          const result = await google.signIn();
-          if (!result.success && result.error !== 'cancelled') {
-            const msg =
-              result.error === 'unavailable'
-                ? t('auth.login.googleUnavailable')
-                : result.error === 'google_not_configured'
-                  ? t('auth.login.googleNotConfigured')
-                  : result.error === 'play_services'
-                    ? t('auth.login.googlePlayServicesRequired')
-                    : t('errors.unknown');
-            showErrorToast(msg);
-          }
-        }}
-      />
+      {isGoogleSignInAvailable && (
+        <LoginSocialAuth
+          dividerLabel={t('auth.login.orContinueWith')}
+          googleLabel={t('auth.login.continueWithGoogle')}
+          googleDisabled={google.isPending}
+          onGooglePress={google.signIn}
+        />
+      )}
 
       <LoginFooter
         noAccountText={t('auth.login.noAccount')}

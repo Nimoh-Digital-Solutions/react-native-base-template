@@ -1,35 +1,31 @@
 import React from 'react';
 import { registerRootComponent } from 'expo';
-import { View, ActivityIndicator, StyleSheet, Text, TextInput } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { queryClient, queryPersister, CACHE_BUSTER } from '@/lib/queryClient';
+import { queryClient, persistOptions } from '@/lib/queryClient';
 import { initSentry, reactNavigationIntegration } from '@/lib/sentry';
-import { initCertPinning } from '@/lib/certPinning';
 import { initAnalytics } from '@/lib/analytics';
 import '@/lib/i18n';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { navigationRef } from '@/navigation/navigationRef';
 import { linking } from '@/navigation/linking';
 import { ToastRoot } from '@/components/Toast';
-import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { WebSocketGate } from '@/services/WebSocketGate';
 import { BiometricGate } from '@/services/BiometricGate';
+import { OfflineGate } from '@/services/OfflineGate';
+import { PushGate } from '@/services/PushGate';
+import { configureNotifications } from '@/services/push';
 import { ThemeGate } from '@/services/ThemeGate';
 import { useThemeStore } from '@/stores/themeStore';
 
-if ((Text as any).defaultProps == null) (Text as any).defaultProps = {};
-(Text as any).defaultProps.maxFontSizeMultiplier = 1.5;
-if ((TextInput as any).defaultProps == null) (TextInput as any).defaultProps = {};
-(TextInput as any).defaultProps.maxFontSizeMultiplier = 1.5;
-
 initSentry();
-initCertPinning();
 initAnalytics();
+configureNotifications();
 
 function LoadingFallback() {
   return (
@@ -37,16 +33,6 @@ function LoadingFallback() {
       <ActivityIndicator size="large" color="#fff" />
     </View>
   );
-}
-
-function PushSetupGate() {
-  // Push notification setup — integrate expo-notifications registration here
-  return null;
-}
-
-function OfflineMutationGate() {
-  useNetworkStatus();
-  return null;
 }
 
 const AppLightTheme = {
@@ -81,10 +67,7 @@ function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <PersistQueryClientProvider
-          client={queryClient}
-          persistOptions={{ persister: queryPersister, maxAge: 24 * 60 * 60 * 1000, buster: CACHE_BUSTER }}
-        >
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <NavigationContainer
             ref={navigationRef}
             linking={linking}
@@ -95,8 +78,8 @@ function App() {
             <StatusBar style={isDark ? 'light' : 'dark'} />
             <ThemeGate />
             <BiometricGate>
-              <PushSetupGate />
-              <OfflineMutationGate />
+              <PushGate />
+              <OfflineGate />
               <WebSocketGate />
               <RootNavigator />
               <ToastRoot />

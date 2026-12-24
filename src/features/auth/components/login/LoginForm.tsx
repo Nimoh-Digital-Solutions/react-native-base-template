@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, type TextInput } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { Check, Mail, Lock } from 'lucide-react-native';
 
@@ -8,12 +9,13 @@ import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 import { AuthInput } from '../AuthInput';
 import { AuthButton } from '../AuthButton';
+import { fieldError } from '../../utils/fieldError';
 import { LoginForgotPasswordLink } from './LoginFooter';
 
 type LoginFormProps = {
   control: Control<LoginInput>;
   errors: FieldErrors<LoginInput>;
-  passwordRef: React.RefObject<any>;
+  passwordRef: React.RefObject<TextInput | null>;
   showPassword: boolean;
   onToggleShowPassword: () => void;
   rememberMe: boolean;
@@ -64,6 +66,7 @@ export function LoginForm({
   offlineMessage,
 }: LoginFormProps) {
   const c = useColors();
+  const { t } = useTranslation();
   const submitDisabled = !isOnline || loginPending || isRateLimited;
 
   return (
@@ -85,7 +88,7 @@ export function LoginForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.email_or_username?.message}
+            error={fieldError(t, errors.email_or_username)}
             accessibilityLabel={emailAccessibilityLabel}
           />
         )}
@@ -108,7 +111,7 @@ export function LoginForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.password?.message}
+            error={fieldError(t, errors.password)}
             accessibilityLabel={passwordAccessibilityLabel}
             rightAction={{
               label: showPassword ? hidePasswordLabel : showPasswordLabel,

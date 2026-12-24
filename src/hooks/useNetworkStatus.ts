@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { queryClient } from '@/lib/queryClient';
-
-function invalidateStaleQueries() {
-  queryClient.invalidateQueries();
-}
 
 export function useNetworkStatus() {
   const [isOnline, setIsOnline] = useState(true);
@@ -14,7 +9,6 @@ export function useNetworkStatus() {
     if (Platform.OS === 'web') {
       const handleOnline = () => {
         setIsOnline(true);
-        invalidateStaleQueries();
       };
       const handleOffline = () => setIsOnline(false);
 
@@ -31,14 +25,8 @@ export function useNetworkStatus() {
       };
     }
 
-    let prevOnline = true;
-    const unsubscribe = NetInfo.addEventListener((state: any) => {
-      const nowOnline = state.isConnected ?? false;
-      if (!prevOnline && nowOnline) {
-        invalidateStaleQueries();
-      }
-      prevOnline = nowOnline;
-      setIsOnline(nowOnline);
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsOnline(state.isConnected ?? false);
     });
 
     return () => unsubscribe();

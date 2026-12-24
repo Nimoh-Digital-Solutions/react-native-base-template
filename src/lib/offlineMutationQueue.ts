@@ -1,37 +1,13 @@
-import { Platform } from 'react-native';
+import axios from 'axios';
+import { randomUUID } from 'expo-crypto';
 import { addBreadcrumb, captureException } from '@/lib/sentry';
+import { http } from '@/services/http';
+import { kvStore } from './kvStore';
 import { queryClient } from './queryClient';
 
 const STORAGE_KEY = 'app-mutation-queue';
-
-// ─── Storage adapter ────────────────────────────────────────────────────────
-
-let mmkv: import('react-native-mmkv').MMKV | null = null;
-if (Platform.OS !== 'web') {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional MMKV in Expo Go
-    const { MMKV } = require('react-native-mmkv');
-    mmkv = new MMKV({ id: 'app-mutation-queue' });
-  } catch {
-    // Expo Go fallback
-  }
-}
-
-function readRaw(): string | null {
-  if (mmkv) return mmkv.getString(STORAGE_KEY) ?? null;
-  if (Platform.OS === 'web') return localStorage.getItem(STORAGE_KEY);
-  return null;
-}
-
-function writeRaw(value: string) {
-  if (mmkv) {
-    mmkv.set(STORAGE_KEY, value);
-  } else if (Platform.OS === 'web') {
-    localStorage.setItem(STORAGE_KEY, value);
-  }
-}
-
-// ─── Types ──────────────────────────────────────────────────────────────────
+const MAX_RETRIES = 3;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 h
 
 export interface QueuedMutation {
   id: string;
@@ -43,94 +19,84 @@ export interface QueuedMutation {
   retries: number;
 }
 
-// ─── Queue operations ───────────────────────────────────────────────────────
-
-const MAX_RETRIES = 3;
-const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 h
-
 function loadQueue(): QueuedMutation[] {
   try {
-    const raw = readRaw();
-    if (!raw) return [];
-    const parsed: QueuedMutation[] = JSON.parse(raw);
-    const now = Date.now();
-    return parsed.filter((m) => now - m.createdAt < MAX_AGE_MS);
+    const queue = JSON.parse(kvStore.getItem(STORAGE_KEY) ?? '[]') as QueuedMutation[];
+    return queue.filter((m) => Date.now() - m.createdAt < MAX_AGE_MS);
   } catch {
     return [];
   }
 }
 
 function saveQueue(queue: QueuedMutation[]) {
-  writeRaw(JSON.stringify(queue));
+  if (queue.length === 0) kvStore.removeItem(STORAGE_KEY);
+  else kvStore.setItem(STORAGE_KEY, JSON.stringify(queue));
 }
 
 /**
- * Add a mutation to the offline queue. Call this when a mutation fails
- * because the device is offline.
+ * Keep a change to send later. Call this when a request fails with `isOfflineError`,
+ * and only for requests that may arrive twice: the answer can get lost on the way.
  */
 export function enqueueMutation(mutation: Omit<QueuedMutation, 'id' | 'createdAt' | 'retries'>) {
   const queue = loadQueue();
-  const entry: QueuedMutation = {
-    ...mutation,
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    createdAt: Date.now(),
-    retries: 0,
-  };
-  queue.push(entry);
+  queue.push({ ...mutation, id: randomUUID(), createdAt: Date.now(), retries: 0 });
   saveQueue(queue);
   addBreadcrumb('offline-queue', `Enqueued ${mutation.method} ${mutation.endpoint}`, {
     queueSize: queue.length,
   });
 }
 
+/** The request never got an answer. */
+export function isOfflineError(error: unknown): boolean {
+  return axios.isAxiosError(error) && !error.response;
+}
+
+let draining: Promise<{ succeeded: number; failed: number }> | null = null;
+
 /**
- * Drain the offline mutation queue. Called automatically when the device
- * comes back online. Replays each mutation in FIFO order.
+ * Send the queue, oldest first. `OfflineGate` calls this when the app starts and
+ * when the connection is back.
  */
-export async function drainMutationQueue(): Promise<{ succeeded: number; failed: number }> {
-  const queue = loadQueue();
-  if (queue.length === 0) return { succeeded: 0, failed: 0 };
+export function drainMutationQueue(): Promise<{ succeeded: number; failed: number }> {
+  draining ??= drain().finally(() => {
+    draining = null;
+  });
+  return draining;
+}
 
-  addBreadcrumb('offline-queue', `Draining ${queue.length} queued mutations`);
-
-  const { http } = await import('@/services/http');
-  const remaining: QueuedMutation[] = [];
+async function drain() {
   let succeeded = 0;
   let failed = 0;
 
-  for (const mutation of queue) {
-    try {
-      await http.request({
-        url: mutation.endpoint,
-        method: mutation.method,
-        data: mutation.data,
-      });
-      succeeded++;
+  for (const { id } of loadQueue()) {
+    // Read it again: the user can sign out or add a change while we wait for an answer
+    const mutation = loadQueue().find((m) => m.id === id);
+    if (!mutation) continue;
+    const { endpoint: url, method, data } = mutation;
 
-      if (mutation.invalidateKeys?.length) {
-        for (const key of mutation.invalidateKeys) {
-          queryClient.invalidateQueries({ queryKey: [key] });
-        }
+    try {
+      await http.request({ url, method, data });
+      succeeded++;
+      saveQueue(loadQueue().filter((m) => m.id !== id));
+      for (const key of mutation.invalidateKeys ?? []) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
       }
-    } catch (error: any) {
-      const status = error?.response?.status;
-      if (status && status >= 400 && status < 500 && status !== 429) {
-        failed++;
-        addBreadcrumb('offline-queue', `Dropped mutation (${status}): ${mutation.method} ${mutation.endpoint}`);
-      } else {
-        mutation.retries++;
-        if (mutation.retries < MAX_RETRIES) {
-          remaining.push(mutation);
-        } else {
-          failed++;
-          captureException(error, { offlineMutation: mutation.endpoint });
-        }
+    } catch (error) {
+      // The later ones can depend on this one, so stop until the server answers again
+      if (isOfflineError(error)) break;
+
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const canRetry = !status || status >= 500 || status === 429 || status === 401;
+      if (canRetry && mutation.retries + 1 < MAX_RETRIES) {
+        saveQueue(loadQueue().map((m) => (m.id === id ? { ...m, retries: m.retries + 1 } : m)));
+        break;
       }
+      failed++;
+      saveQueue(loadQueue().filter((m) => m.id !== id));
+      captureException(error, { offlineMutation: `${method} ${url}`, status });
     }
   }
 
-  saveQueue(remaining);
-  addBreadcrumb('offline-queue', `Drain complete: ${succeeded} ok, ${failed} dropped, ${remaining.length} retry later`);
   return { succeeded, failed };
 }
 
@@ -139,7 +105,7 @@ export function pendingMutationCount(): number {
   return loadQueue().length;
 }
 
-/** Clear the entire queue (e.g. on logout). */
+/** Clear the entire queue (on sign-out). */
 export function clearMutationQueue() {
   saveQueue([]);
 }

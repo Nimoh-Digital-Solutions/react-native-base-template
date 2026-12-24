@@ -47,7 +47,7 @@ function ErrorFallbackUI({
         accessibilityLabel={t('common.reload')}
       >
         <RotateCcw size={18} color={c.text.inverse} />
-        <Text style={s.btnText}>{t('common.reload')}</Text>
+        <Text style={[s.btnText, { color: c.text.inverse }]}>{t('common.reload')}</Text>
       </Pressable>
     </View>
   );
@@ -140,5 +140,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 28,
   },
   btnPressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { fontWeight: '700', fontSize: 15 },
 });

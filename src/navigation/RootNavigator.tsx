@@ -14,11 +14,8 @@ export function RootNavigator() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   if (!isHydrated) {
-    return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Splash" component={SplashScreen} />
-      </Stack.Navigator>
-    );
+    // Not in a navigator: that would drop the link that opened the app
+    return <SplashScreen />;
   }
 
   return (

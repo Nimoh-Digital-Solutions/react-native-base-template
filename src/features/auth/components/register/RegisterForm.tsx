@@ -1,25 +1,33 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, Pressable, type TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Controller, type Control, type FieldErrors } from 'react-hook-form';
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type FieldErrors,
+  type UseFormSetValue,
+} from 'react-hook-form';
 import { User, Mail, Lock, AtSign, Check } from 'lucide-react-native';
 
-import type { RegisterBaseInput } from '@shared/schemas/auth.schema';
+import { PASSWORD_MIN_LENGTH, type RegisterBaseInput } from '@shared/schemas/auth.schema';
 import { PasswordStrengthIndicator } from '../PasswordStrengthIndicator';
 import { AuthInput } from '../AuthInput';
 import { AuthButton } from '../AuthButton';
+import { fieldError } from '../../utils/fieldError';
 import { colors, typography, spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 
 type RegisterFormProps = {
   control: Control<RegisterBaseInput>;
+  setValue: UseFormSetValue<RegisterBaseInput>;
   errors: FieldErrors<RegisterBaseInput>;
   watchPassword: string;
-  usernameRef: React.RefObject<any>;
-  lastNameRef: React.RefObject<any>;
-  emailRef: React.RefObject<any>;
-  passwordRef: React.RefObject<any>;
-  confirmPasswordRef: React.RefObject<any>;
+  usernameRef: React.RefObject<TextInput | null>;
+  lastNameRef: React.RefObject<TextInput | null>;
+  emailRef: React.RefObject<TextInput | null>;
+  passwordRef: React.RefObject<TextInput | null>;
+  confirmPasswordRef: React.RefObject<TextInput | null>;
   showPassword: boolean;
   setShowPassword: (v: boolean) => void;
   showConfirmPassword: boolean;
@@ -31,6 +39,7 @@ type RegisterFormProps = {
 
 export function RegisterForm({
   control,
+  setValue,
   errors,
   watchPassword,
   usernameRef,
@@ -48,7 +57,7 @@ export function RegisterForm({
 }: RegisterFormProps) {
   const { t } = useTranslation();
   const c = useColors();
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const termsAccepted = useWatch({ control, name: 'terms_of_service_accepted' });
 
   return (
     <>
@@ -60,7 +69,6 @@ export function RegisterForm({
             ref={usernameRef}
             label={t('auth.register.username')}
             icon={AtSign}
-            placeholder="johndoe"
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="username"
@@ -69,7 +77,7 @@ export function RegisterForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.username?.message}
+            error={fieldError(t, errors.username)}
             accessibilityLabel={t('auth.register.username')}
           />
         )}
@@ -84,14 +92,13 @@ export function RegisterForm({
               <AuthInput
                 label={t('auth.register.firstName')}
                 icon={User}
-                placeholder="First"
                 autoComplete="given-name"
                 returnKeyType="next"
                 onSubmitEditing={() => lastNameRef.current?.focus()}
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.first_name?.message}
+                error={fieldError(t, errors.first_name)}
                 accessibilityLabel={t('auth.register.firstName')}
               />
             )}
@@ -106,14 +113,13 @@ export function RegisterForm({
               <AuthInput
                 ref={lastNameRef}
                 label={t('auth.register.lastName')}
-                placeholder="Last"
                 autoComplete="family-name"
                 returnKeyType="next"
                 onSubmitEditing={() => emailRef.current?.focus()}
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.last_name?.message}
+                error={fieldError(t, errors.last_name)}
                 accessibilityLabel={t('auth.register.lastName')}
               />
             )}
@@ -139,7 +145,7 @@ export function RegisterForm({
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.email?.message}
+            error={fieldError(t, errors.email)}
             accessibilityLabel={t('auth.register.email')}
           />
         )}
@@ -153,14 +159,14 @@ export function RegisterForm({
             ref={passwordRef}
             label={t('auth.register.password')}
             icon={Lock}
-            placeholder="Min. 8 characters"
+            placeholder={t('auth.password.hint', { min: PASSWORD_MIN_LENGTH })}
             secureTextEntry={!showPassword}
             returnKeyType="next"
             onSubmitEditing={() => confirmPasswordRef.current?.focus()}
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.password?.message}
+            error={fieldError(t, errors.password)}
             accessibilityLabel={t('auth.register.password')}
             rightAction={{
               label: showPassword ? t('common.hidePassword') : t('common.showPassword'),
@@ -181,14 +187,13 @@ export function RegisterForm({
             ref={confirmPasswordRef}
             label={t('auth.register.confirmPassword')}
             icon={Lock}
-            placeholder="Re-enter password"
             secureTextEntry={!showConfirmPassword}
             returnKeyType="done"
             onSubmitEditing={onSubmit}
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}
-            error={errors.password_confirm?.message}
+            error={fieldError(t, errors.password_confirm)}
             accessibilityLabel={t('auth.register.confirmPassword')}
             rightAction={{
               label: showConfirmPassword ? t('common.hidePassword') : t('common.showPassword'),
@@ -198,19 +203,37 @@ export function RegisterForm({
         )}
       />
 
-      <Pressable
-        style={s.termsRow}
-        onPress={() => setTermsAccepted(!termsAccepted)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: termsAccepted }}
-      >
-        <View style={[s.checkbox, { borderColor: termsAccepted ? c.brand.deep : c.border.default, backgroundColor: termsAccepted ? c.brand.deep : 'transparent' }]}>
-          {termsAccepted && <Check size={14} color="#fff" />}
-        </View>
-        <Text style={[s.termsText, { color: c.text.secondary }]}>
-          {t('auth.register.acceptTerms', { defaultValue: 'I agree to the Privacy Policy and Terms of Service' })}
-        </Text>
-      </Pressable>
+      <Controller
+        control={control}
+        name="terms_of_service_accepted"
+        render={({ field: { onChange, value } }) => (
+          <Pressable
+            style={s.termsRow}
+            onPress={() => {
+              onChange(!value);
+              // One checkbox for both; the backend records each consent
+              setValue('privacy_policy_accepted', !value);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: value }}
+          >
+            <View
+              style={[
+                s.checkbox,
+                {
+                  borderColor: value ? c.brand.deep : c.border.default,
+                  backgroundColor: value ? c.brand.deep : 'transparent',
+                },
+              ]}
+            >
+              {value && <Check size={14} color={c.text.inverse} />}
+            </View>
+            <Text style={[s.termsText, { color: c.text.secondary }]}>
+              {t('auth.register.acceptTerms')}
+            </Text>
+          </Pressable>
+        )}
+      />
 
       <AuthButton
         label={isRegisterPending ? t('common.loading') : t('auth.register.createAccount')}

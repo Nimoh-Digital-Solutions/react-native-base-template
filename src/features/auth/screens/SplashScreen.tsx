@@ -1,60 +1,23 @@
-import React, { useCallback, useEffect } from 'react';
+import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { tokenStorage } from '@/lib/storage';
-import { authApi } from '../api/auth.api';
-import { useAuthStore } from '../stores/authStore';
+import { useRestoreSession } from '../hooks/useRestoreSession';
 import { spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { APP_NAME } from '@/constants/app';
 
 export function SplashScreen() {
   const c = useColors();
   const { t } = useTranslation();
-  const logout = useAuthStore((s) => s.logout);
-  const setHydrated = useAuthStore((s) => s.setHydrated);
-  const appName = t('app.name', { defaultValue: 'App' });
-
-  const hydrate = useCallback(async () => {
-    try {
-      const accessToken = tokenStorage.getAccess();
-      const refreshToken = tokenStorage.getRefresh();
-
-      if (!accessToken || !refreshToken) {
-        setHydrated();
-        return;
-      }
-
-      try {
-        const user = await authApi.getMe();
-        useAuthStore.setState({ user, isAuthenticated: true });
-      } catch {
-        try {
-          const refreshed = await authApi.refreshToken(refreshToken);
-          tokenStorage.setTokens(refreshed.access_token, refreshed.refresh_token);
-          const user = await authApi.getMe();
-          useAuthStore.setState({ user, isAuthenticated: true });
-        } catch {
-          logout();
-        }
-      }
-    } catch {
-      logout();
-    } finally {
-      setHydrated();
-    }
-  }, [logout, setHydrated]);
-
-  useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+  useRestoreSession();
 
   return (
     <View style={[s.container, { backgroundColor: c.neutral[50] }]}>
       <Text style={[s.appName, { color: c.text.primary }]} accessibilityRole="header">
-        {appName}
+        {APP_NAME}
       </Text>
       <Text style={[s.tagline, { color: c.text.secondary }]}>
-        {t('splash.loading', { defaultValue: 'Loading…' })}
+        {t('splash.loading')}
       </Text>
       <ActivityIndicator size="large" color={c.brand.deep} style={s.spinner} />
     </View>

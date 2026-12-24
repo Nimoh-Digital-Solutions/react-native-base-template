@@ -1,1 +1,155 @@
-{}
+{
+  "auth": {
+    "forgotPassword": {
+      "backToSignIn": "Back to sign-in",
+      "checkEmail": "Check your email",
+      "confirmationMessage": "If this address has an account, a link is on its way. It works for one hour.",
+      "description": "Enter your email address, and we send you a link to choose a new password.",
+      "emailPlaceholder": "Email address",
+      "submit": "Send link",
+      "title": "Forgot your password?"
+    },
+    "login": {
+      "continueWithGoogle": "Continue with Google",
+      "createAccount": "Create an account",
+      "emailPlaceholder": "Email or username",
+      "forgotPassword": "Forgot password?",
+      "googlePlayServicesRequired": "Google sign-in needs Google Play services.",
+      "invalidCredentials": "Email, username or password is not correct.",
+      "noAccount": "New here?",
+      "orContinueWith": "or",
+      "passwordPlaceholder": "Password",
+      "rateLimitCooldown": "Too many attempts. Try again in {{seconds}} seconds.",
+      "rememberMe": "Stay signed in",
+      "signInButton": "Sign in",
+      "title": "Sign in",
+      "welcomeBack": "Welcome back to {{appName}}"
+    },
+    "logout": {
+      "confirm": "Sign out",
+      "pending": "Signing out…",
+      "question": "Are you sure you want to sign out?"
+    },
+    "password": {
+      "hint": "At least {{min}} characters",
+      "strength": {
+        "medium": "Good",
+        "strong": "Strong",
+        "weak": "Weak"
+      }
+    },
+    "register": {
+      "acceptTerms": "I agree to the Privacy Policy and the Terms of Service",
+      "confirmPassword": "Repeat password",
+      "continueWithGoogle": "Continue with Google",
+      "createAccount": "Create account",
+      "email": "Email address",
+      "firstName": "First name",
+      "haveAccount": "Already have an account?",
+      "lastName": "Last name",
+      "password": "Password",
+      "signInLink": "Sign in",
+      "success": "Account created",
+      "title": "Create your account",
+      "username": "Username"
+    },
+    "twoFactor": {
+      "code": "Verification code",
+      "submit": "Continue",
+      "subtitle": "Use the code from your authenticator app, or one of your backup codes.",
+      "title": "Enter your code"
+    },
+    "verified": {
+      "errorTitle": "This link no longer works",
+      "expiredOrInvalid": "It has expired or was already used.",
+      "successMessage": "Your account is ready. You can sign in now.",
+      "successTitle": "Email address confirmed"
+    },
+    "verifyEmail": {
+      "checkSpam": "Check your spam folder.",
+      "goToLogin": "Go to sign-in",
+      "instructions": "Open the link on this phone to finish creating your account.",
+      "newLink": "Get a new link",
+      "noEmail": "No email?",
+      "resend": "Send again",
+      "resent": "A new email is on its way",
+      "subtitle": "We sent you a link to confirm your email address.",
+      "title": "Check your email"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "dismiss": "Close",
+    "hidePassword": "Hide",
+    "loading": "Loading…",
+    "offline": {
+      "backOnline": "Back online",
+      "banner": "You are offline",
+      "serverDegraded": "Our server has problems. Some things may not work."
+    },
+    "reload": "Reload",
+    "showPassword": "Show",
+    "tryAgain": "Try again"
+  },
+  "countdown": {
+    "composite": "{{first}} {{second}}",
+    "day_one": "{{count}} day",
+    "day_other": "{{count}} days",
+    "hour_one": "{{count}} hour",
+    "hour_other": "{{count}} hours",
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "minutes": "{{minutes}} min",
+    "now": "Starting now!",
+    "startsIn": "Starts in {{time}}",
+    "week_one": "{{count}} week",
+    "week_other": "{{count}} weeks"
+  },
+  "errors": {
+    "network": "No connection to our server. Check your internet connection.",
+    "networkTimeout": "The server did not answer in time. Please try again.",
+    "offline": "You are offline. Connect to the internet to continue.",
+    "serverError": "Our server has a problem. Please try again later.",
+    "somethingWentWrong": "Something went wrong",
+    "tooManyRequests": "Too many attempts. Please wait a while.",
+    "unexpectedError": "An unexpected error occurred. Reload to continue.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "placeholder": "Replace this with your app's home screen",
+    "tab": "Home",
+    "welcome": "Welcome"
+  },
+  "settings": {
+    "biometric": "Unlock the app",
+    "biometricSubtitle": "Use your fingerprint, face or device code to continue.",
+    "biometricToggle": "Lock with fingerprint, face or device code",
+    "notifications": "Notifications",
+    "notificationsBlocked": "Your phone blocks notifications of this app. You can allow them in its settings.",
+    "openPhoneSettings": "Open settings",
+    "tab": "Settings"
+  },
+  "splash": {
+    "loading": "Loading…"
+  },
+  "validation": {
+    "acceptTerms": "Accept the terms to continue",
+    "codeRequired": "Enter the code",
+    "confirmPassword": "Repeat the password",
+    "credentialRequired": "Enter your email or username",
+    "currentPasswordRequired": "Enter your current password",
+    "emailInvalid": "Enter a valid email address",
+    "passwordRequired": "Enter your password",
+    "passwordTooLong": "This password is too long",
+    "passwordTooShort": "Use at least {{min}} characters",
+    "passwordsDiffer": "The passwords are not the same",
+    "tooLong": "This is too long",
+    "usernameCharacters": "Spaces and @ are not allowed",
+    "usernameTooShort": "Use at least 2 characters"
+  },
+  "welcome": {
+    "createAccount": "Create account",
+    "signIn": "Sign in",
+    "tagline": "Sign in or create an account to get started."
+  }
+}

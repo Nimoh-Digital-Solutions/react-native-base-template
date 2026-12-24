@@ -9,6 +9,7 @@ import type { AuthStackParams } from '@/navigation/types';
 import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
+import { ResendVerification } from '../components/ResendVerification';
 import { AuthButton } from '../components/AuthButton';
 
 export function VerificationPendingScreen() {
@@ -50,6 +51,8 @@ export function VerificationPendingScreen() {
           label={t('auth.verifyEmail.goToLogin')}
           onPress={() => navigation.navigate('Login')}
         />
+
+        <ResendVerification email={email} />
 
         <Text style={[s.spamHint, { color: c.text.secondary }]}>
           {t('auth.verifyEmail.noEmail')}{' '}

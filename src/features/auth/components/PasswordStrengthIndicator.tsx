@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { PASSWORD_MIN_LENGTH } from '@shared/schemas/auth.schema';
 import { typography, spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 
@@ -10,19 +11,12 @@ interface Props {
 
 type Strength = 'weak' | 'medium' | 'strong';
 
-function getStrength(password: string): Strength {
-  if (password.length < 8) return 'weak';
+/** Length counts most: "correct horse battery staple" beats "P@ssw0rd". */
+export function getStrength(password: string): Strength {
+  if (password.length < PASSWORD_MIN_LENGTH || new Set(password).size < 6) return 'weak';
 
-  let score = 0;
-  if (/[a-z]/.test(password)) score++;
-  if (/[A-Z]/.test(password)) score++;
-  if (/[0-9]/.test(password)) score++;
-  if (/[^a-zA-Z0-9]/.test(password)) score++;
-  if (password.length >= 12) score++;
-
-  if (score >= 4) return 'strong';
-  if (score >= 2) return 'medium';
-  return 'weak';
+  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].filter((re) => re.test(password)).length;
+  return password.length >= 20 || (password.length >= 16 && kinds >= 2) || kinds >= 4 ? 'strong' : 'medium';
 }
 
 const strengthMeta: Record<Strength, { i18nKey: string; bars: number }> = {

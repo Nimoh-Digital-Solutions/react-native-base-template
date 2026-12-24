@@ -30,15 +30,14 @@
       "channel": "staging",
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
-        "EXPO_PUBLIC_API_URL": "{{API_URL}}"
+        "EXPO_PUBLIC_API_URL": "https://api-staging.{{PROJECT_SLUG}}.example/api/v1"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
-        "EXPO_PUBLIC_API_URL": "{{API_URL}}"
+        "EXPO_PUBLIC_API_URL": "https://api.{{PROJECT_SLUG}}.example/api/v1"
       }
     }
   },

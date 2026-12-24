@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "{{PROJECT_SLUG}}",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -42,6 +42,7 @@
       "policy": "appVersion"
     },
     "plugins": [
+      "expo-localization",
       "expo-secure-store",
       [
         "expo-notifications",

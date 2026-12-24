@@ -1,19 +1,28 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { tokenStorage } from '@/lib/storage';
-import { captureException, addBreadcrumb } from '@/lib/sentry';
-import { showErrorToast } from '@/components/Toast';
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import i18next from 'i18next';
+import { API_URL } from '@/lib/apiUrl';
+import { certPinningReady } from '@/lib/certPinning';
+import { tokenStorage } from '@/lib/storage';
+import { addBreadcrumb } from '@/lib/sentry';
+import { showErrorToast } from '@/components/Toast';
+import { refreshTokens, SessionEndedError } from './session';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-
-export const http = axios.create({
+const defaults = {
   baseURL: API_URL,
   timeout: 30_000,
   headers: {
     'Content-Type': 'application/json',
     'X-Client-Type': 'mobile',
   },
-});
+};
+
+/** For requests without a session, such as signing in. Errors go to the caller only. */
+export const publicHttp = axios.create(defaults);
+
+/** For everything else. Adds the token, and gets a new one when it has expired. */
+export const http = axios.create(defaults);
+
+// ─── Server health ───────────────────────────────────────────────────────────
 
 const CIRCUIT_THRESHOLD = 3;
 const CIRCUIT_COOLDOWN_MS = 30_000;
@@ -61,7 +70,21 @@ export function subscribeCircuit(fn: CircuitListener): () => void {
   return () => { circuitListeners.delete(fn); };
 }
 
-http.interceptors.request.use((config) => {
+// ─── Requests ────────────────────────────────────────────────────────────────
+
+type RequestConfig = InternalAxiosRequestConfig & { _refreshed?: boolean; _retryCount?: number };
+
+const MAX_RATE_LIMIT_RETRIES = 2;
+/** The server can ask for an hour. Nobody waits that long for a button. */
+const MAX_RATE_LIMIT_WAIT_S = 5;
+
+publicHttp.interceptors.request.use(async (config) => {
+  await certPinningReady();
+  return config;
+});
+
+http.interceptors.request.use(async (config) => {
+  await certPinningReady();
   const token = tokenStorage.getAccess();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -69,121 +92,50 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-let isRefreshing = false;
-let failedQueue: {
-  resolve: (token: string) => void;
-  reject: (error: unknown) => void;
-}[] = [];
-
-function processQueue(error: unknown, token: string | null) {
-  failedQueue.forEach((p) => {
-    if (error) {
-      p.reject(error);
-    } else {
-      p.resolve(token!);
-    }
-  });
-  failedQueue = [];
-}
-
-function showGlobalErrorToast(key: string) {
-  showErrorToast(i18next.t(key));
-}
-
 http.interceptors.response.use(
   (response) => {
     recordSuccess();
     return response;
   },
   async (error: AxiosError) => {
-    if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-      showGlobalErrorToast('errors.networkTimeout');
-      return Promise.reject(error);
-    }
-
+    const request = error.config as RequestConfig | undefined;
     const status = error.response?.status;
 
-    if (status === 429) {
-      const retryAfter = Number(error.response?.headers?.['retry-after']) || 2;
-      const originalRequest = error.config as InternalAxiosRequestConfig & { _retryCount?: number };
-      const retryCount = originalRequest._retryCount ?? 0;
-      if (retryCount < 2) {
-        originalRequest._retryCount = retryCount + 1;
-        await new Promise((r) => setTimeout(r, retryAfter * 1000));
-        return http(originalRequest);
-      }
-      return Promise.reject(error);
+    if (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT) {
+      showErrorToast(i18next.t('errors.networkTimeout'));
+      throw error;
     }
-
     if (status && status >= 500) {
       recordServerError();
-      showGlobalErrorToast('errors.serverError');
-      return Promise.reject(error);
+      showErrorToast(i18next.t('errors.serverError'));
+      throw error;
+    }
+    if (!request) throw error;
+
+    if (status === 429) {
+      const waitSeconds = Number(error.response?.headers['retry-after']) || 2;
+      const retryCount = request._retryCount ?? 0;
+      if (retryCount >= MAX_RATE_LIMIT_RETRIES || waitSeconds > MAX_RATE_LIMIT_WAIT_S) throw error;
+      request._retryCount = retryCount + 1;
+      await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+      return http(request);
     }
 
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-
-    if (error.response?.status !== 401 || originalRequest._retry) {
-      return Promise.reject(error);
-    }
-
-    if (originalRequest.url?.includes('/auth/token/refresh/')) {
-      return Promise.reject(error);
-    }
-
-    if (isRefreshing) {
-      return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      }).then((token) => {
-        originalRequest.headers.Authorization = `Bearer ${token}`;
-        return http(originalRequest);
-      });
-    }
-
-    originalRequest._retry = true;
-    isRefreshing = true;
-
-    try {
-      const refreshToken = tokenStorage.getRefresh();
-      if (!refreshToken) {
-        throw new Error('No refresh token');
+    if (status === 401 && !request._refreshed) {
+      request._refreshed = true;
+      // Another request may have refreshed the token while this one was on its way
+      const sent = request.headers.Authorization;
+      if (sent === `Bearer ${tokenStorage.getAccess()}`) {
+        try {
+          await refreshTokens();
+        } catch (refreshError) {
+          // Unreachable server: the session may still be fine, so keep it
+          throw refreshError instanceof SessionEndedError ? error : refreshError;
+        }
       }
-
-      const { data } = await axios.post(
-        `${API_URL}/auth/token/refresh/`,
-        {},
-        {
-          headers: {
-            'X-Refresh-Token': refreshToken,
-            'X-Client-Type': 'mobile',
-          },
-        },
-      );
-
-      const newAccess = data.access as string;
-      const newRefresh = (data.refresh as string) || refreshToken;
-      tokenStorage.setTokens(newAccess, newRefresh);
-      originalRequest.headers.Authorization = `Bearer ${newAccess}`;
-
-      try {
-        const { wsManager } = await import('@/services/websocket');
-        wsManager.reconnectWithNewToken();
-      } catch {
-        // websocket module may not be loaded yet
-      }
-
-      processQueue(null, newAccess);
-      return http(originalRequest);
-    } catch (refreshError) {
-      processQueue(refreshError, null);
-      captureException(refreshError, { context: '401_refresh_failure' });
-      addBreadcrumb('auth', 'Token refresh failed — logging out');
-
-      const { useAuthStore } = await import('@/features/auth/stores/authStore');
-      useAuthStore.getState().logout();
-      return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
+      return http(request);
     }
+
+    throw error;
   },
 );

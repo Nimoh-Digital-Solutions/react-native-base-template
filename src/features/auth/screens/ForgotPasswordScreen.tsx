@@ -11,6 +11,8 @@ import type { ForgotPasswordInput } from '@shared/schemas/auth.schema';
 import type { AuthStackParams } from '@/navigation/types';
 import { useForgotPassword } from '../hooks/useForgotPassword';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
+import { showErrorToast } from '@/components/Toast';
+import { errorMessage } from '@/services/apiErrors';
 import { typography, spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 import { Mail, ArrowLeft } from 'lucide-react-native';
@@ -19,6 +21,7 @@ import { AuthScreenWrapper } from '../components/AuthScreenWrapper';
 import { AuthLogo } from '../components/AuthLogo';
 import { AuthInput } from '../components/AuthInput';
 import { AuthButton } from '../components/AuthButton';
+import { fieldError } from '../utils/fieldError';
 
 export function ForgotPasswordScreen() {
   const c = useColors();
@@ -39,7 +42,8 @@ export function ForgotPasswordScreen() {
 
   const onSubmit = handleSubmit(async (data) => {
     forgotPassword.mutate(data, {
-      onSettled: () => setSubmitted(true),
+      onSuccess: () => setSubmitted(true),
+      onError: (error) => showErrorToast(errorMessage(error)),
     });
   });
 
@@ -69,7 +73,7 @@ export function ForgotPasswordScreen() {
             <Mail size={36} color={c.status.successDark} />
           </View>
           <Text style={[s.successTitle, { color: c.text.primary }]} accessibilityRole="header">
-            {t('auth.forgotPassword.checkEmail', { defaultValue: 'Check your email' })}
+            {t('auth.forgotPassword.checkEmail')}
           </Text>
           <Text style={[s.successBody, { color: c.text.secondary }]}>
             {t('auth.forgotPassword.confirmationMessage')}
@@ -105,7 +109,7 @@ export function ForgotPasswordScreen() {
                 onChangeText={onChange}
                 onBlur={onBlur}
                 value={value}
-                error={errors.email?.message}
+                error={fieldError(t, errors.email)}
                 accessibilityLabel={t('auth.forgotPassword.emailPlaceholder')}
               />
             )}
