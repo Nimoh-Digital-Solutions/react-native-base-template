@@ -73,6 +73,25 @@ Google Sign-In is lazy-loaded and only activates when configured:
 
 When env vars are not set, the Google button is hidden automatically.
 
+## Certificate pinning (optional)
+
+With pinning, the app only accepts certificates with a public key that you chose. Without
+a new version of the app you can't change the keys, so **the app stops working for everybody
+when the server gets a different key**. Only use it when you control the server's keys.
+
+1. Get the hash of the key of your server:
+   ```bash
+   openssl s_client -servername api.example.com -connect api.example.com:443 </dev/null \
+     | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
+     | openssl dgst -sha256 -binary | openssl enc -base64
+   ```
+2. Make a second key, keep it safe, and get its hash. You need it when you lose the first one.
+3. Add both to the `production` profile in `eas.json`:
+   `"EXPO_PUBLIC_SSL_PINS": "[\"first=\",\"second=\"]"`
+
+If pinning can't start, the app makes no requests. It covers normal requests, not the
+WebSocket, and it is off in development.
+
 ## Commands
 
 | Command | Description |

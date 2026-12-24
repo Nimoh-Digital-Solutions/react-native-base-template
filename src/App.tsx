@@ -9,7 +9,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { queryClient, persistOptions } from '@/lib/queryClient';
 import { initSentry, reactNavigationIntegration } from '@/lib/sentry';
-import { initCertPinning } from '@/lib/certPinning';
 import { initAnalytics } from '@/lib/analytics';
 import '@/lib/i18n';
 import { RootNavigator } from '@/navigation/RootNavigator';
@@ -30,7 +29,6 @@ if ((TextInput as any).defaultProps == null) (TextInput as any).defaultProps = {
 (TextInput as any).defaultProps.maxFontSizeMultiplier = 1.5;
 
 initSentry();
-initCertPinning();
 initAnalytics();
 configureNotifications();
 

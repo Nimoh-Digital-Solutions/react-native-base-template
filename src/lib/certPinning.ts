@@ -1,58 +1,42 @@
 import { Platform } from 'react-native';
-import { addBreadcrumb } from '@/lib/sentry';
+import { API_URL } from '@/lib/apiUrl';
+import { captureException } from '@/lib/sentry';
 
 /**
- * SSL public key pinning for the SpeakLinka API domain.
+ * Optional: accept only certificates with a known public key from the backend, so that
+ * a false certificate can't be used to read the traffic. The README says how to set it up.
  *
- * How to generate pin hashes for your production domain:
- *   openssl s_client -servername api.speaklinka.com -connect api.speaklinka.com:443 \
- *     | openssl x509 -pubkey -noout \
- *     | openssl pkey -pubin -outform der \
- *     | openssl dgst -sha256 -binary \
- *     | openssl enc -base64
- *
- * Always include at least one backup pin (e.g. the CA intermediate cert)
- * to avoid bricking the app if the leaf cert rotates.
+ * It covers requests made with fetch and axios. It is off in development.
  */
+const PINS = process.env.EXPO_PUBLIC_SSL_PINS;
 
-const API_HOST = process.env.EXPO_PUBLIC_API_HOST ?? '';
-const PIN_HASHES: string[] = JSON.parse(
-  process.env.EXPO_PUBLIC_SSL_PINS ?? '[]',
-);
-
-let pinningInitialised = false;
-
-export function isCertPinningActive(): boolean {
-  return __DEV__ || Platform.OS === 'web' || !API_HOST || PIN_HASHES.length === 0 || pinningInitialised;
+export function parsePins(value: string | undefined): string[] {
+  const pins: unknown = JSON.parse(value?.trim() || '[]');
+  if (!Array.isArray(pins) || pins.some((pin) => typeof pin !== 'string')) {
+    throw new Error('EXPO_PUBLIC_SSL_PINS must be a JSON list of texts');
+  }
+  return pins;
 }
 
-export async function initCertPinning() {
-  if (__DEV__) return;
-  if (!API_HOST || PIN_HASHES.length === 0) return;
-  if (Platform.OS === 'web') return;
+export async function startPinning(pinList: string | undefined, apiUrl: string): Promise<void> {
+  const pins = parsePins(pinList);
+  if (pins.length === 0) return;
+  const host = apiUrl.replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
+  const { initializeSslPinning } = await import('react-native-ssl-public-key-pinning');
+  await initializeSslPinning({ [host]: { publicKeyHashes: pins } });
+}
 
-  try {
-    const { initializeSslPinning } = await import('react-native-ssl-public-key-pinning');
-    await initializeSslPinning({
-      [API_HOST]: {
-        includeSubdomains: true,
-        publicKeyHashes: PIN_HASHES,
-      },
-    });
-    pinningInitialised = true;
-    addBreadcrumb('security', 'SSL pinning initialised', { host: API_HOST });
-  } catch (e) {
-    // ADV-606: Fail closed — report as a Sentry error, not just a breadcrumb.
-    // Callers should check isCertPinningActive() and degrade gracefully.
-    pinningInitialised = false;
-    try {
-      const Sentry = await import('@sentry/react-native');
-      Sentry.captureException(e, { tags: { component: 'certPinning' } });
-    } catch {
-      // Sentry itself unavailable — best-effort console warning.
-    }
-    addBreadcrumb('security', 'SSL pinning init FAILED — connections may be at risk', {
-      error: String(e),
-    });
-  }
+let ready: Promise<void> | null = null;
+
+/**
+ * Wait for this before each request. It fails when pins are set but can't be used: an
+ * app that promises to check the certificate must not go on without doing it.
+ */
+export function certPinningReady(): Promise<void> {
+  if (__DEV__ || Platform.OS === 'web') return Promise.resolve();
+  ready ??= startPinning(PINS, API_URL).catch((error: unknown) => {
+    captureException(error, { context: 'certPinning' });
+    throw error;
+  });
+  return ready;
 }

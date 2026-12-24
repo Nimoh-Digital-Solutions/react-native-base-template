@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { tokenRefreshResponseSchema } from '@shared/schemas/user.schema';
 import { API_URL } from '@/lib/apiUrl';
+import { certPinningReady } from '@/lib/certPinning';
 import { tokenStorage } from '@/lib/storage';
 import { addBreadcrumb } from '@/lib/sentry';
 
@@ -38,6 +39,7 @@ async function requestTokens(): Promise<string> {
   const refreshToken = tokenStorage.getRefresh();
   if (!refreshToken) throw endSession('no refresh token');
 
+  await certPinningReady();
   try {
     const { data } = await axios.post(`${API_URL}/auth/mobile/token/refresh/`, {}, {
       timeout: 30_000,

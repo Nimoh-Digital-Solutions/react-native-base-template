@@ -18,7 +18,22 @@ function findProblems(profile) {
   const problems = [];
   if (!url.startsWith('https://')) problems.push(`EXPO_PUBLIC_API_URL must start with https://, got ${url}`);
   if (/\.example(\/|:|$)/.test(url)) problems.push(`EXPO_PUBLIC_API_URL is still the placeholder ${url}`);
+  const pins = profile.env.EXPO_PUBLIC_SSL_PINS;
+  if (pins && !areUsablePins(pins)) {
+    problems.push('EXPO_PUBLIC_SSL_PINS must be a JSON list with at least two public key hashes.');
+  }
   return problems;
+}
+
+/** iOS needs two, and with one the app stops working when the certificate gets a new key. */
+function areUsablePins(value) {
+  try {
+    const pins = JSON.parse(value);
+    if (Array.isArray(pins) && pins.length === 0) return true;
+    return new Set(pins).size >= 2 && pins.every((pin) => /^[A-Za-z0-9+/]{43}=$/.test(pin));
+  } catch {
+    return false;
+  }
 }
 
 function main([name = 'production', ...command]) {

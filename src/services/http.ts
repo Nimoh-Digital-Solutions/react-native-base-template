@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import i18next from 'i18next';
 import { API_URL } from '@/lib/apiUrl';
+import { certPinningReady } from '@/lib/certPinning';
 import { tokenStorage } from '@/lib/storage';
 import { addBreadcrumb } from '@/lib/sentry';
 import { showErrorToast } from '@/components/Toast';
@@ -77,7 +78,13 @@ const MAX_RATE_LIMIT_RETRIES = 2;
 /** The server can ask for an hour. Nobody waits that long for a button. */
 const MAX_RATE_LIMIT_WAIT_S = 5;
 
-http.interceptors.request.use((config) => {
+publicHttp.interceptors.request.use(async (config) => {
+  await certPinningReady();
+  return config;
+});
+
+http.interceptors.request.use(async (config) => {
+  await certPinningReady();
   const token = tokenStorage.getAccess();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
