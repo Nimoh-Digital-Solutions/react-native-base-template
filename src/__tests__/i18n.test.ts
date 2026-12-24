@@ -33,7 +33,8 @@ function usedKeys(): string[] {
   const code = [...sources(path.join(__dirname, '..')), ...sources(shared)].join('\n');
   const sections = Object.keys(en).join('|');
   const keys = code.match(new RegExp(`(?<=')(${sections})(\\.[A-Za-z]+)+(?=')`, 'g')) ?? [];
-  return [...new Set(keys)].sort();
+  // 'auth.ok' is a message of the WebSocket
+  return [...new Set(keys)].filter((key) => key !== 'auth.ok').sort();
 }
 
 const languages: [string, Record<string, string>][] = [
