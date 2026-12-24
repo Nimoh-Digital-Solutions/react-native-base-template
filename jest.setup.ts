@@ -28,9 +28,13 @@ jest.mock('expo-secure-store', () => {
   return {
     getItem: jest.fn((key: string) => store.get(key) ?? null),
     setItem: jest.fn((key: string, value: string) => { store.set(key, value); }),
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 4,
     deleteItemAsync: jest.fn(async (key: string) => { store.delete(key); }),
   };
 });
+
+jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => new Uint8Array(n).fill(7), randomUUID: () => jest.requireActual('crypto').randomUUID() }));
 
 jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(async () => ({ status: 'undetermined' })),
@@ -122,7 +126,3 @@ if (!process.env.JEST_VERBOSE) {
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
 }
-
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);

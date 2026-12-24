@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { User, LoginUser } from '@shared/types/user';
 import { tokenStorage } from '@/lib/storage';
-import { queryClient } from '@/lib/queryClient';
+import { clearQueryCache } from '@/lib/queryClient';
+import { clearMutationQueue } from '@/lib/offlineMutationQueue';
 import { setSentryUser } from '@/lib/sentry';
 import { onSessionEnded } from '@/services/session';
 
@@ -45,7 +46,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   logout: () => {
     tokenStorage.clearAll();
-    queryClient.clear();
+    clearQueryCache();
+    // Or the next user would send them
+    clearMutationQueue();
     setSentryUser(null);
     set({ user: null, isAuthenticated: false });
   },

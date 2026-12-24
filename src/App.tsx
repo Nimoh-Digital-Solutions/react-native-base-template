@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { queryClient, queryPersister, CACHE_BUSTER } from '@/lib/queryClient';
+import { queryClient, persistOptions } from '@/lib/queryClient';
 import { initSentry, reactNavigationIntegration } from '@/lib/sentry';
 import { initCertPinning } from '@/lib/certPinning';
 import { initAnalytics } from '@/lib/analytics';
@@ -16,9 +16,9 @@ import { RootNavigator } from '@/navigation/RootNavigator';
 import { navigationRef } from '@/navigation/navigationRef';
 import { linking } from '@/navigation/linking';
 import { ToastRoot } from '@/components/Toast';
-import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { WebSocketGate } from '@/services/WebSocketGate';
 import { BiometricGate } from '@/services/BiometricGate';
+import { OfflineGate } from '@/services/OfflineGate';
 import { ThemeGate } from '@/services/ThemeGate';
 import { useThemeStore } from '@/stores/themeStore';
 
@@ -41,11 +41,6 @@ function LoadingFallback() {
 
 function PushSetupGate() {
   // Push notification setup — integrate expo-notifications registration here
-  return null;
-}
-
-function OfflineMutationGate() {
-  useNetworkStatus();
   return null;
 }
 
@@ -81,10 +76,7 @@ function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <PersistQueryClientProvider
-          client={queryClient}
-          persistOptions={{ persister: queryPersister, maxAge: 24 * 60 * 60 * 1000, buster: CACHE_BUSTER }}
-        >
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <NavigationContainer
             ref={navigationRef}
             linking={linking}
@@ -96,7 +88,7 @@ function App() {
             <ThemeGate />
             <BiometricGate>
               <PushSetupGate />
-              <OfflineMutationGate />
+              <OfflineGate />
               <WebSocketGate />
               <RootNavigator />
               <ToastRoot />
