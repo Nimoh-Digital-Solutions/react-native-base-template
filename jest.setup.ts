@@ -37,13 +37,18 @@ jest.mock('expo-secure-store', () => {
 jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => new Uint8Array(n).fill(7), randomUUID: () => jest.requireActual('crypto').randomUUID() }));
 
 jest.mock('expo-notifications', () => ({
-  getPermissionsAsync: jest.fn(async () => ({ status: 'undetermined' })),
-  requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
-  getExpoPushTokenAsync: jest.fn(async () => ({ data: 'mock-token' })),
+  AndroidImportance: { DEFAULT: 3 },
+  getPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: 'ExponentPushToken[test]' })),
   setNotificationHandler: jest.fn(),
-  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
-  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  setNotificationChannelAsync: jest.fn(),
+  addPushTokenListener: jest.fn(() => ({ remove: jest.fn() })),
+  useLastNotificationResponse: jest.fn(() => null),
+  clearLastNotificationResponse: jest.fn(),
 }));
+
+jest.mock('expo-device', () => ({ isDevice: true, deviceName: 'Test phone' }));
 
 jest.mock('expo-local-authentication', () => ({
   hasHardwareAsync: jest.fn(async () => true),

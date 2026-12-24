@@ -19,6 +19,8 @@ import { ToastRoot } from '@/components/Toast';
 import { WebSocketGate } from '@/services/WebSocketGate';
 import { BiometricGate } from '@/services/BiometricGate';
 import { OfflineGate } from '@/services/OfflineGate';
+import { PushGate } from '@/services/PushGate';
+import { configureNotifications } from '@/services/push';
 import { ThemeGate } from '@/services/ThemeGate';
 import { useThemeStore } from '@/stores/themeStore';
 
@@ -30,6 +32,7 @@ if ((TextInput as any).defaultProps == null) (TextInput as any).defaultProps = {
 initSentry();
 initCertPinning();
 initAnalytics();
+configureNotifications();
 
 function LoadingFallback() {
   return (
@@ -37,11 +40,6 @@ function LoadingFallback() {
       <ActivityIndicator size="large" color="#fff" />
     </View>
   );
-}
-
-function PushSetupGate() {
-  // Push notification setup — integrate expo-notifications registration here
-  return null;
 }
 
 const AppLightTheme = {
@@ -87,7 +85,7 @@ function App() {
             <StatusBar style={isDark ? 'light' : 'dark'} />
             <ThemeGate />
             <BiometricGate>
-              <PushSetupGate />
+              <PushGate />
               <OfflineGate />
               <WebSocketGate />
               <RootNavigator />

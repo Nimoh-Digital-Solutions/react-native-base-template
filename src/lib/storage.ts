@@ -42,6 +42,8 @@ const Keys = {
   REMEMBER_ME: 'remember_me',
   BIOMETRIC_ENABLED: 'biometric_enabled',
   USER: 'user',
+  PUSH_ENABLED: 'push_enabled',
+  PUSH_TOKEN: 'push_token',
 } as const;
 
 export const tokenStorage = {
@@ -83,5 +85,19 @@ export const tokenStorage = {
 
   setBiometricEnabled: (value: boolean) => {
     kv.set(Keys.BIOMETRIC_ENABLED, String(value));
+  },
+
+  getPushEnabled: (): boolean => kv.get(Keys.PUSH_ENABLED) === 'true',
+
+  setPushEnabled: (value: boolean) => {
+    kv.set(Keys.PUSH_ENABLED, String(value));
+  },
+
+  /** The address that the backend sends notifications to, once it knows it. */
+  getPushToken: (): string | null => kv.get(Keys.PUSH_TOKEN),
+
+  setPushToken: (token: string | null) => {
+    if (token) kv.set(Keys.PUSH_TOKEN, token);
+    else kv.remove(Keys.PUSH_TOKEN);
   },
 };

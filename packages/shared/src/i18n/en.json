@@ -124,6 +124,9 @@
     "biometric": "Unlock the app",
     "biometricSubtitle": "Use your fingerprint, face or device code to continue.",
     "biometricToggle": "Lock with fingerprint, face or device code",
+    "notifications": "Notifications",
+    "notificationsBlocked": "Your phone blocks notifications of this app. You can allow them in its settings.",
+    "openPhoneSettings": "Open settings",
     "tab": "Settings"
   },
   "splash": {

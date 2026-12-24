@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useMutation } from '@tanstack/react-query';
 import { LogOut, User } from 'lucide-react-native';
 import { radius, shadows, spacing, typography } from '@/constants/theme';
 import { useLogout } from '@/features/auth/hooks/useLogout';
@@ -9,6 +10,9 @@ import { useBiometric } from '@/hooks/useBiometric';
 import { useColors } from '@/hooks/useColors';
 import { tokenStorage } from '@/lib/storage';
 import { getUserDisplayName } from '@/lib/userDisplayName';
+import { showErrorToast } from '@/components/Toast';
+import { errorMessage } from '@/services/apiErrors';
+import { disablePush, enablePush, isPushAvailable } from '@/services/push';
 import { SettingRow } from './SettingRow';
 
 export function SettingsScreen() {
@@ -18,6 +22,26 @@ export function SettingsScreen() {
   const { mutate: logoutMutate, isPending } = useLogout();
   const { isBiometricAvailable, authenticate } = useBiometric();
   const [biometricOn, setBiometricOn] = useState(tokenStorage.getBiometricEnabled);
+
+  const [pushOn, setPushOn] = useState(tokenStorage.getPushEnabled);
+  const togglePush = useMutation({
+    mutationFn: async (on: boolean) => {
+      if (on) return enablePush();
+      await disablePush();
+      return false;
+    },
+    onSuccess: (isOn, wanted) => {
+      setPushOn(isOn);
+      if (wanted && !isOn) {
+        // The phone asks once. After that, only its own settings can change it.
+        Alert.alert(t('settings.notifications'), t('settings.notificationsBlocked'), [
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('settings.openPhoneSettings'), onPress: () => void Linking.openSettings() },
+        ]);
+      }
+    },
+    onError: (error) => showErrorToast(errorMessage(error)),
+  });
 
   const toggleBiometric = async (on: boolean) => {
     // Also when turning it off, or anybody who holds the phone could
@@ -49,6 +73,14 @@ export function SettingsScreen() {
         </View>
       </View>
 
+      {isPushAvailable && (
+        <SettingRow
+          label={t('settings.notifications')}
+          value={pushOn}
+          disabled={togglePush.isPending}
+          onChange={togglePush.mutate}
+        />
+      )}
       {(isBiometricAvailable || biometricOn) && (
         <SettingRow
           label={t('settings.biometricToggle')}

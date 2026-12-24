@@ -124,6 +124,9 @@
     "biometric": "App ontgrendelen",
     "biometricSubtitle": "Gebruik je vingerafdruk, gezicht of toegangscode om verder te gaan.",
     "biometricToggle": "Vergrendelen met vingerafdruk, gezicht of toegangscode",
+    "notifications": "Meldingen",
+    "notificationsBlocked": "Je telefoon blokkeert meldingen van deze app. Je kunt ze toestaan in de instellingen.",
+    "openPhoneSettings": "Instellingen openen",
     "tab": "Instellingen"
   },
   "splash": {

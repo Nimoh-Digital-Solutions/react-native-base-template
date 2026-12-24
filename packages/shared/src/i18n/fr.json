@@ -124,6 +124,9 @@
     "biometric": "Déverrouiller l'application",
     "biometricSubtitle": "Utilisez votre empreinte, votre visage ou le code de l'appareil pour continuer.",
     "biometricToggle": "Verrouiller par empreinte, visage ou code de l'appareil",
+    "notifications": "Notifications",
+    "notificationsBlocked": "Votre téléphone bloque les notifications de cette application. Vous pouvez les autoriser dans ses réglages.",
+    "openPhoneSettings": "Ouvrir les réglages",
     "tab": "Réglages"
   },
   "splash": {
