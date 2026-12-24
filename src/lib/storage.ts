@@ -9,8 +9,8 @@ if (Platform.OS !== 'web') {
   try {
     // Sync optional native dep — ESM would run before try/catch can handle missing native module in Expo Go.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { MMKV } = require('react-native-mmkv');
-    mmkvInstance = new MMKV({ id: 'app-query-cache' });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    mmkvInstance = createMMKV({ id: 'app-query-cache' });
   } catch {
     // Expo Go — MMKV unavailable, will use AsyncStorage below
   }
@@ -86,7 +86,7 @@ export const syncQueryStorage = mmkvInstance
   ? {
       getItem: (key: string): string | null => mmkvInstance!.getString(key) ?? null,
       setItem: (key: string, value: string) => mmkvInstance!.set(key, value),
-      removeItem: (key: string) => mmkvInstance!.delete(key),
+      removeItem: (key: string) => { mmkvInstance!.remove(key); },
     }
   : null;
 

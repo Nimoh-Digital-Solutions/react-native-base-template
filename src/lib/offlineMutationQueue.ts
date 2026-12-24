@@ -10,8 +10,8 @@ let mmkv: import('react-native-mmkv').MMKV | null = null;
 if (Platform.OS !== 'web') {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional MMKV in Expo Go
-    const { MMKV } = require('react-native-mmkv');
-    mmkv = new MMKV({ id: 'app-mutation-queue' });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    mmkv = createMMKV({ id: 'app-mutation-queue' });
   } catch {
     // Expo Go fallback
   }

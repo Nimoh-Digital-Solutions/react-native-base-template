@@ -56,12 +56,12 @@ jest.mock('expo-image-manipulator', () => ({
 }));
 
 jest.mock('react-native-mmkv', () => ({
-  MMKV: jest.fn().mockImplementation(() => {
+  createMMKV: jest.fn(() => {
     const store: Record<string, string> = {};
     return {
       getString: jest.fn((key: string) => store[key] ?? undefined),
       set: jest.fn((key: string, value: string) => { store[key] = value; }),
-      delete: jest.fn((key: string) => { delete store[key]; }),
+      remove: jest.fn((key: string) => { delete store[key]; }),
       contains: jest.fn((key: string) => key in store),
       getAllKeys: jest.fn(() => Object.keys(store)),
       clearAll: jest.fn(() => { Object.keys(store).forEach((k) => delete store[k]); }),
